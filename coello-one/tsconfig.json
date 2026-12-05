@@ -18,17 +18,17 @@
         "name": "next"
       }
     ],
-    "baseUrl": ".",
     "types": ["node", "bun-types"],
     "paths": {
-      "@/*": ["app/*"],
-      "@components/*": ["app/components/*"],
-      "@config/*": ["config/*"],
-      "@public/*": ["public/*"],
-      "@services/*": ["services/*"],
-      "@types/*": ["app/types/*"],
-      "@utils/*": ["utils/*"],
-      "@test-utils/*": ["test-utils/*"]
+      "@/*": ["./app/*"],
+      "@components/*": ["./app/components/*"],
+      "@config/*": ["./config/*"],
+      "@public/*": ["./public/*"],
+      "@services/*": ["./services/*"],
+      "@types/*": ["./app/types/*"],
+      "@utils/*": ["./utils/*"],
+      "@test-utils/*": ["./test-utils/*"],
+      "*": ["./*"]
     }
   },
   "include": [
