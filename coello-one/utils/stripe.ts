@@ -2,8 +2,6 @@ import "server-only";
 
 import Stripe from "stripe";
 
-const API_VERSION: Stripe.StripeConfig["apiVersion"] = "2026-01-28.clover";
-
 let cachedClient: Stripe | null = null;
 
 export function getStripeClient(): Stripe {
@@ -16,7 +14,7 @@ export function getStripeClient(): Stripe {
     throw new Error("STRIPE_SECRET_KEY is not configured");
   }
 
-  cachedClient = new Stripe(secretKey, { apiVersion: API_VERSION });
+  cachedClient = new Stripe(secretKey);
   return cachedClient;
 }
 
