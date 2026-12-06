@@ -66,7 +66,7 @@ Frameworks, libraries, and languages currently in play:
 
 - [Next.js 16.1.1](https://nextjs.org/) with the App Router
 - [React 19.2.x](https://react.dev/) and the latest concurrent features
-- [Bun ≥ 1.2.21](https://bun.sh/) as the runtime, package manager, and test runner
+- [Bun ≥ 1.4.5](https://bun.sh/) as the runtime, package manager, and test runner
 - [Ant Design](https://ant.design/) components styled with [Tailwind CSS v4 syntax](https://tailwindcss.com/)
 - [TypeScript 5.x](https://www.typescriptlang.org/) across the monorepo
 - [Flask 3.x](https://flask.palletsprojects.com/en/stable/) on Python 3.11 for the backend APIs
@@ -79,7 +79,7 @@ Frameworks, libraries, and languages currently in play:
 
 ## Getting Started
 
-The repository is a two-headed monorepo: the Next.js frontend lives in `coello-one/` (running on Bun) and the Flask API resides in `flask-server/` (Python 3.11). Install Bun ≥ 1.2.21 and Python 3.11 before you begin.
+The repository is a two-headed monorepo: the Next.js frontend lives in `coello-one/` (running on Bun) and the Flask API resides in `flask-server/` (Python 3.11). Install Bun ≥ 1.4.5 and Python 3.11 before you begin.
 
 ### One-command bootstrap
 

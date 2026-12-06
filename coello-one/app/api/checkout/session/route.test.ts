@@ -17,7 +17,6 @@ mock.module("@utils/stripe", () => ({
 }));
 
 const { POST } = await import("./route");
-const { __stripeTestMocks } = await import("@utils/stripe");
 
 describe("POST /api/checkout/session", () => {
   beforeEach(() => {
@@ -25,7 +24,7 @@ describe("POST /api/checkout/session", () => {
   });
 
   it("creates an embedded checkout session", async () => {
-    __stripeTestMocks.createSpy.mockResolvedValue({ client_secret: "cs_test_ready" });
+    createSpy.mockResolvedValue({ client_secret: "cs_test_ready" });
 
     const request = new NextRequest("http://localhost:3000/api/checkout/session", {
       method: "POST",
@@ -37,7 +36,7 @@ describe("POST /api/checkout/session", () => {
 
     expect(response.status).toBe(200);
     expect(payload.clientSecret).toBe("cs_test_ready");
-    expect(__stripeTestMocks.createSpy).toHaveBeenCalledWith(
+    expect(createSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         ui_mode: "embedded",
         line_items: [{ price: "price_1SjsBbDv2pIVjuXc4Zz0oDOW", quantity: 1 }],
@@ -53,7 +52,7 @@ describe("POST /api/checkout/session", () => {
   });
 
   it("returns a 500 when Stripe fails", async () => {
-    __stripeTestMocks.createSpy.mockRejectedValueOnce(new Error("stripe unavailable"));
+    createSpy.mockRejectedValueOnce(new Error("stripe unavailable"));
 
     const request = new NextRequest("http://localhost:3000/api/checkout/session", {
       method: "POST",

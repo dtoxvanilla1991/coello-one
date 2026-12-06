@@ -1,7 +1,8 @@
 import os
 import sqlite3
+from contextlib import suppress
 
-from flask import Flask, jsonify, request, g
+from flask import Flask, g, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
@@ -279,11 +280,9 @@ def reserve_stock():
             "reserve_stock failed",
             extra={"slug": slug, "size": size, "quantity": quantity, "reference": reference},
         )
-        try:
+        # A failed BEGIN may leave no transaction to roll back.
+        with suppress(sqlite3.Error):
             db.execute("ROLLBACK")
-        except Exception:
-            # Best-effort rollback: ignore failures (connection may be closed or transaction already aborted).
-            pass
         return jsonify({"error": "Reserve failed"}), 500
 
 
@@ -349,11 +348,8 @@ def release_stock():
             "release_stock failed",
             extra={"slug": slug, "size": size, "quantity": quantity, "reference": reference},
         )
-        try:
+        with suppress(sqlite3.Error):
             db.execute("ROLLBACK")
-        except Exception:
-            # Best-effort rollback: ignore failures (connection may be closed or transaction already aborted).
-            pass
         return jsonify({"error": "Release failed"}), 500
 
 

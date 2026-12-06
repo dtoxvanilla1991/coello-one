@@ -11,6 +11,6 @@ describe("ContactPageContent", () => {
     expect(screen.getByText(/Concierge channels/i)).toBeTruthy();
     expect(screen.getByText(/Send us a message/i)).toBeTruthy();
     const faqLink = screen.getByRole("link", { name: /FAQ/i });
-    expect(faqLink).toHaveAttribute("href", faqHref);
+    expect(faqLink.getAttribute("href")).toBe(faqHref);
   });
 });

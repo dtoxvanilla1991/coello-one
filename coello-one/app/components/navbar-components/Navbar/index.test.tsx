@@ -63,6 +63,6 @@ describe("Navbar", () => {
     renderNavbar(0, { animating: true });
 
     const toggleButton = screen.getByRole("button", { name: /toggle navigation menu/i });
-    expect(toggleButton).toHaveAttribute("disabled");
+    expect(toggleButton.hasAttribute("disabled")).toBe(true);
   });
 });

@@ -1,4 +1,5 @@
+-c requirements.txt
 -r requirements.in
-black==26.1.0
-pip-tools==7.5.2
-ruff==0.15.0
+-r requirements-tools.in
+black==26.10.1
+ruff==0.17.6
