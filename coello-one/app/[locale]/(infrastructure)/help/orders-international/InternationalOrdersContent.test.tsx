@@ -11,6 +11,6 @@ describe("InternationalOrdersContent", () => {
     expect(screen.getByText(/Fulfilment network/i)).toBeTruthy();
     expect(screen.getByText(/Currency coverage/i)).toBeTruthy();
     const contactLink = screen.getByRole("link", { name: /Contact Us/i });
-    expect(contactLink).toHaveAttribute("href", contactHref);
+    expect(contactLink.getAttribute("href")).toBe(contactHref);
   });
 });

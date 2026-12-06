@@ -1,84 +1,44 @@
 # Flask Server
 
-## Quickstart
+## Setup
 
-All commands below are run from the monorepo root (the directory that contains both `coello-one/` and `flask-server/`).
-
-- Bootstrap or refresh the backend virtualenv and dependencies:
-
-	```bash
-	make backend
-	```
-
-- Launch the Flask API in debug mode (reuses the same virtualenv):
-
-	```bash
-	make backend-dev
-	```
-
-- Confirm the cached lockfile and virtualenv stay ignored:
-
-	```bash
-	make backend-status
-	```
-
-- Run the pip-tools drift check used in CI locally:
-
-	```bash
-	make backend-ci
-	```
-
-- Run Ruff lint checks (auto-fix with `make backend-lint-fix`):
-
-	```bash
-	make backend-lint
-	```
-
-- Upgrade cached dependency lockfiles to the latest PyPI releases:
-
-	```bash
-	make backend-upgrade
-	```
-Pass a different interpreter via `make PYTHON=/path/to/python3 backend` if Homebrew or pyenv manages your Python install.
-
-## Manual commands (if needed)
-
-If you need to run individual steps by hand, point at the managed virtualenv and the compiled lockfiles (generate them first with `make backend` or `make -C flask-server compile`):
+Use Python 3.11. From the repository root:
 
 ```bash
-../.venv/bin/python -m pip install -r ../.cache/backend/requirements.txt
-../.venv/bin/python -m pip install -r ../.cache/backend/requirements-dev.txt
-../.venv/bin/python -m flask --app app.py run --debug --host localhost --port 3500
+make backend PYTHON=python3.11   # install the tracked dev lock into .venv; no resolution of .in files
+make backend-dev                # run the Flask development server
+make backend-lint               # Ruff (backend-lint-fix to auto-fix)
+make -C flask-server format-check
 ```
 
-This keeps the CLI on the project-controlled Python instead of any globally installed Flask plugins.
-
-## Rebuilding the virtual environment
-
-If the interpreter path breaks (for example after renaming directories or upgrading Python), you can start fresh with:
+For a manual runtime-only install, run from `flask-server/` in a fresh virtual environment:
 
 ```bash
-make backend-clean
-make backend
+python3.11 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements.txt
+.venv/bin/python app.py
 ```
 
-Running the steps manually from within `flask-server/` looks like this:
+Use `requirements-dev.txt` instead to install the runtime dependencies plus local tooling in a single step.
+Use `make backend-clean` and `make backend` to rebuild the shared `.venv` if its interpreter changes.
+
+## Maintaining the locks
+
+`requirements.in` declares runtime dependencies. The Flask, Flask-Cors and Werkzeug ranges
+keep the verified patch floors and exclude untested major releases. `requirements-dev.in`
+adds lint and packaging tools and constrains shared pins to `requirements.txt`.
+`requirements-tools.in` pins the compiler and pip together because pip-tools depends on pip
+internals; review their compatibility before changing either pin.
+
+From the repository root:
 
 ```bash
-rm -rf ../.venv
-"$(command -v python3)" -m venv ../.venv
-../.venv/bin/python -m pip install --upgrade "pip<26"
-../.venv/bin/python -m pip install pip-tools==7.5.2
-mkdir -p ../.cache/backend
-../.venv/bin/python -m piptools compile --resolver=backtracking --strip-extras --output-file ../.cache/backend/requirements.txt requirements.in
-../.venv/bin/python -m piptools compile --resolver=backtracking --strip-extras --output-file ../.cache/backend/requirements-dev.txt requirements-dev.in
-../.venv/bin/python -m pip install -r ../.cache/backend/requirements.txt
-../.venv/bin/python -m pip install -r ../.cache/backend/requirements-dev.txt
-../.venv/bin/python -m piptools compile --resolver=backtracking --strip-extras --dry-run --output-file ../.cache/backend/requirements.txt requirements.in
-../.venv/bin/python -m piptools compile --resolver=backtracking --strip-extras --dry-run --output-file ../.cache/backend/requirements-dev.txt requirements-dev.in
-../.venv/bin/python -m ruff check .
+make -C flask-server compile PYTHON=python3.11  # regenerate after editing any .in file
+make backend-upgrade PYTHON=python3.11          # refresh to the latest versions allowed by the inputs
+make backend PYTHON=python3.11                  # install the updated pins
+make backend-ci PYTHON=python3.11               # fail on output drift without modifying either lock
 ```
 
-Adjust the interpreter invocation if your Python executable lives elsewhere; the `make backend` target performs the same steps automatically.
-
-Need to refresh to the newest PyPI releases by hand? Add `--upgrade` to the two `piptools compile` commands above before reinstalling.
+Review and commit both generated `.txt` files with any input changes. Do not edit the locks by
+hand. Compile on Python 3.11 on macOS or Linux (CI uses Linux); pip-tools resolves environment
+markers for the interpreter and platform running the compiler.

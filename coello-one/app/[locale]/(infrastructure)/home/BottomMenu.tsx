@@ -13,8 +13,7 @@ export default function BottomMenu() {
   const footerCopy = navigationCopy.footerMenu;
   const items = useMemo(() => {
     const groupDictionary = footerCopy.groups as
-      | Record<string, { title?: string; links?: Record<string, string> }>
-      | undefined;
+      Record<string, { title?: string; links?: Record<string, string> }> | undefined;
     return footerLinkGroups
       .map((group) => {
         const groupCopy = groupDictionary?.[group.key];

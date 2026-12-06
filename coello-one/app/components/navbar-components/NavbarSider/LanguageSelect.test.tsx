@@ -134,7 +134,7 @@ describe("LanguageSelect", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole("combobox")).toHaveAttribute("aria-label", "Selector de idioma");
+      expect(screen.getByRole("combobox").getAttribute("aria-label")).toBe("Selector de idioma");
     });
   });
 });

@@ -3,6 +3,7 @@
 out
 dist
 reports
+.tsupgrader
 
 # Dependencies
 node_modules/

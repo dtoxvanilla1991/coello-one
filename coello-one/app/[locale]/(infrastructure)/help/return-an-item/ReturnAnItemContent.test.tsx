@@ -11,6 +11,6 @@ describe("ReturnAnItemContent", () => {
     expect(screen.getByText(/How the return flow works/i)).toBeTruthy();
     expect(screen.getByText(/Helpful reminders/i)).toBeTruthy();
     const conciergeLink = screen.getByRole("link", { name: /speak with us/i });
-    expect(conciergeLink).toHaveAttribute("href", contactHref);
+    expect(conciergeLink.getAttribute("href")).toBe(contactHref);
   });
 });
