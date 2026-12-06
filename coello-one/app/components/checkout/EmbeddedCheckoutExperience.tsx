@@ -55,25 +55,33 @@ export function EmbeddedCheckoutExperience() {
   useEffect(() => {
     let cancelled = false;
 
-    void fetchClientSecret()
-      .then((clientSecret) => {
-        if (!cancelled) {
-          setClientSecret(clientSecret);
-        }
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        if (process.env.NODE_ENV !== "test") {
-          console.error("Failed to bootstrap embedded checkout", error);
-        }
-        setClientSecret(null);
-        setErrorMessage(embedded.error);
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      });
+    queueMicrotask(() => {
+      if (cancelled) return;
+
+      setIsLoading(true);
+      setErrorMessage(null);
+      setClientSecret(null);
+
+      void fetchClientSecret()
+        .then((clientSecret) => {
+          if (!cancelled) {
+            setClientSecret(clientSecret);
+          }
+        })
+        .catch((error) => {
+          if (cancelled) return;
+          if (process.env.NODE_ENV !== "test") {
+            console.error("Failed to bootstrap embedded checkout", error);
+          }
+          setClientSecret(null);
+          setErrorMessage(embedded.error);
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setIsLoading(false);
+          }
+        });
+    });
 
     return () => {
       cancelled = true;

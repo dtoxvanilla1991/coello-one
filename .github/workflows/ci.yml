@@ -15,7 +15,7 @@ concurrency:
 
 env:
   NODE_VERSION: 24.12.0
-  BUN_VERSION: 1.2.21
+  BUN_VERSION: 1.4.5
 
 jobs:
   test:
@@ -234,6 +234,9 @@ jobs:
 
       - name: Black check
         run: make -C flask-server format-check
+
+      - name: Backend stock reserve/release smoke
+        run: make smoke-stock PYTHON=.venv/bin/python
   
   security:
     name: Security Audit (Snyk)
