@@ -297,8 +297,8 @@ jobs:
 
       - name: Scan Backend (Flask)
         working-directory: flask-server
-        # Assumes your make command generated/uses a requirements.txt or valid environment
-        run: snyk test --severity-threshold=high
+        # Scan the full dev lock with the environment installed by make backend.
+        run: snyk test --file=requirements-dev.txt --package-manager=pip --command=../.venv/bin/python --severity-threshold=high
         continue-on-error: true # Change to 'false' when ready
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
