@@ -34,7 +34,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Cache Bun toolchain
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: $HOME/.bun
           key: ${{ runner.os }}-bun-${{ env.BUN_VERSION }}
@@ -187,7 +187,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Cache Bun toolchain
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: $HOME/.bun
           key: ${{ runner.os }}-bun-${{ env.BUN_VERSION }}
@@ -259,7 +259,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Cache Bun toolchain
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: $HOME/.bun
           key: ${{ runner.os }}-bun-${{ env.BUN_VERSION }}
