@@ -124,6 +124,11 @@ Use `pip install -r requirements-dev.txt` if you also want local Black/Ruff tool
 - Knowledge workflow: every doc or code lookup flows through Context7, and the supporting snippet IDs are logged in Serena alongside your plan + outcome notes.
 - Tailwind governance: only ship v4 utilities vetted via the latest Tailwind guidance surfaced through Context7; request an upgrade if a needed utility is missing instead of backsliding to legacy syntax.
 
+The `build-and-test` CI check requires the Bun build and tests, MySQL smoke
+test, and Flask checks to succeed. Configure branch protection to require that
+exact check from GitHub Actions. The separate Snyk job is advisory: its scan
+steps currently allow failures and must not be interpreted as a security gate.
+
 ### Testing Mandate
 
 - **Every method or function must ship with both unit and integration coverage.** The default posture is "write the test before or alongside the implementation."
