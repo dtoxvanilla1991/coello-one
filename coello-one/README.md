@@ -18,12 +18,11 @@ Always `cd` into the correct directory before running commands. Frontend scripts
 
 ## Tech Stack & Version Pins
 
-- **Next.js:** `16.1.1`
-- **React:** `19.2.x`
+- **Next.js and React:** see [`package.json`](package.json) for current versions.
 - **Styling:** Tailwind CSS + Ant Design
 - **State:** Jotai atoms (`store/`)
 - **Forms:** React Hook Form + Zod
-- **Package Manager:** Bun `>= 1.2.21` (pinned in CI)
+- **Package Manager:** Bun; see [`package.json`](package.json) and CI for version requirements.
 - **Backend:** Flask (Python 3.11)
 
 Match these versions when referencing documentation or adding integrations.
@@ -87,7 +86,7 @@ To test Stripe webhooks locally, forward events from Stripe to the Next.js webho
 
 ### 2. Persona Protocol
 
-Personas live in [`AGENTS.md`](../AGENTS.md). Before executing any task, determine which persona (Laura, Olaf, or Yuriy) best fits the work and adopt that voice automatically—switch personas as scopes change without waiting for user direction.
+Personas live in [`AGENTS.md`](../AGENTS.md). Before executing a task, use the relevant role's perspective; switch perspectives as the scope changes. Delegate to a specialist only when independent review or context isolation adds value. See the [AI customization guide](../docs/ai-customization.md) for local agents and their limitations.
 
 ### 3. Interaction Workflow
 

@@ -1,5 +1,8 @@
 # AI tooling files
 .serena/
+.github/agents/
+.github/skills/
+.github/hooks/
 
 # python backend artifacts
 flask-server/.venv/
