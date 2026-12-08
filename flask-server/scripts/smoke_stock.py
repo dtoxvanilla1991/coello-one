@@ -99,6 +99,14 @@ def main() -> int:
         print(f"FAIL: /api/stock after release missing size {selected_size}: {stock_after_release}")
         return 1
 
+    if qty_after != sizes[selected_size] - 1:
+        print(f"FAIL: reserve did not decrease stock by one: {sizes[selected_size]} -> {qty_after}")
+        return 1
+
+    if qty_final != sizes[selected_size]:
+        print(f"FAIL: release did not restore stock: {sizes[selected_size]} -> {qty_final}")
+        return 1
+
     print("OK: stock reserve/release cycle")
     print(f"- slug: {slug}")
     print(f"- size: {selected_size}")
