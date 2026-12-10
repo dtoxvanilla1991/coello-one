@@ -1,30 +1,38 @@
 import type { Metadata } from "next";
 import HelpPageShell from "@components/help/HelpPageShell";
 import { routes } from "@config/routes";
+import { getNamespaceCopy } from "@/localization/dictionary";
+import { getRequestLocale } from "@/localization/getRequestLocale";
 import { createLocalePath } from "@/utils/createLocalePath";
 import ReturnAnItemContent from "./ReturnAnItemContent";
 
-export const metadata: Metadata = {
-  title: "Return an Item | Coello Help",
-  description:
-    "Start a return or exchange for your Coello one-sleeve essential in a few quick steps.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = getNamespaceCopy(await getRequestLocale(), "helpReturns");
+  return { title: copy.metadata.title, description: copy.metadata.description };
+}
 
-// TEST-WAIVER: Route shell simply wraps ReturnRequestForm (which is tested) plus static copy.
-export default function ReturnAnItemPage() {
+// TEST-WAIVER: This Next.js route shell only composes a tested child component and localized content.
+export default async function ReturnAnItemPage() {
+  const locale = await getRequestLocale();
+  const copy = getNamespaceCopy(locale, "helpReturns");
   const withLocalePath = createLocalePath();
-  const contactHref = withLocalePath(routes.helpContactUs);
 
   return (
     <HelpPageShell
-      title="Return or exchange an item"
-      description="Log your return, print a label, and choose between refund, exchange, or instant credit."
+      title={copy.title}
+      description={copy.description}
       breadcrumb={[
-        { title: "Help Centre", href: withLocalePath(routes.help) },
-        { title: "Return an item" },
+        { title: copy.breadcrumbLabel, href: withLocalePath(routes.help) },
+        { title: copy.title },
       ]}
     >
-      <ReturnAnItemContent contactHref={contactHref} />
+      <ReturnAnItemContent
+        copy={{
+          contactTitle: copy.contactTitle,
+          contactDescription: copy.contactDescription,
+          emailReminder: copy.emailReminder,
+        }}
+      />
     </HelpPageShell>
   );
 }

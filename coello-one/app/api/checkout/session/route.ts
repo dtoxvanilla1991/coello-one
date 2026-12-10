@@ -6,37 +6,8 @@ import { getStripeClient } from "@utils/stripe";
 
 const PRODUCT_PRICE_ID = "price_1SjsBbDv2pIVjuXc4Zz0oDOW";
 const DEFAULT_RETURN_HOST = "http://localhost:3000";
-const EU_AND_UK_ALLOWED_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] =
-  [
-    "AT",
-    "BE",
-    "BG",
-    "HR",
-    "CY",
-    "CZ",
-    "DK",
-    "EE",
-    "FI",
-    "FR",
-    "DE",
-    "GR",
-    "HU",
-    "IE",
-    "IT",
-    "LV",
-    "LT",
-    "LU",
-    "MT",
-    "NL",
-    "PL",
-    "PT",
-    "RO",
-    "SK",
-    "SI",
-    "ES",
-    "SE",
-    "GB",
-  ];
+const UK_ALLOWED_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] =
+  ["GB"];
 
 function getCookieValue(cookieHeader: string | null, name: string): string | null {
   if (!cookieHeader) return null;
@@ -66,6 +37,12 @@ function resolveReturnUrl(request: NextRequest): string {
 }
 
 export async function POST(request: NextRequest) {
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+  if (!secretKey || (!secretKey.startsWith("sk_test_") && !secretKey.startsWith("rk_test_"))) {
+    console.error("Checkout is disabled until live pricing and inventory are ready.");
+    return NextResponse.json({ error: "Checkout is currently unavailable." }, { status: 503 });
+  }
+
   try {
     const locale = resolveLocaleForMetadata(request);
     const stripe = getStripeClient();
@@ -81,7 +58,7 @@ export async function POST(request: NextRequest) {
       automatic_tax: { enabled: true },
       phone_number_collection: { enabled: true },
       shipping_address_collection: {
-        allowed_countries: EU_AND_UK_ALLOWED_COUNTRIES,
+        allowed_countries: UK_ALLOWED_COUNTRIES,
       },
       shipping_options: [
         {
@@ -89,10 +66,6 @@ export async function POST(request: NextRequest) {
             type: "fixed_amount",
             display_name: "Standard Shipping",
             fixed_amount: { amount: 500, currency: "gbp" },
-            delivery_estimate: {
-              minimum: { unit: "business_day", value: 3 },
-              maximum: { unit: "business_day", value: 5 },
-            },
           },
         },
       ],

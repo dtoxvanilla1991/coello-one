@@ -1,1 +1,12 @@
-{}
+{
+  "metadata": {
+    "title": "Return an Item | Coello Help",
+    "description": "Contact Coello about returning or exchanging an item."
+  },
+  "title": "Return or exchange an item",
+  "description": "Contact us to discuss a return or exchange.",
+  "breadcrumbLabel": "Help Centre",
+  "contactTitle": "Contact us about your return",
+  "contactDescription": "Email us with your order number and tell us whether you would like a return or exchange.",
+  "emailReminder": "The link may open your email app. Send the message to contact us, or copy the address into your email app."
+}

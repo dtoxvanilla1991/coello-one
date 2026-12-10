@@ -27,7 +27,7 @@ export const cartSubtotalAtom = atom((get) =>
   get(cartItemsAtom).reduce((subtotal, item) => subtotal + item.price * item.quantity, 0),
 );
 
-export const FLAT_SHIPPING_RATE = 8.5;
+export const FLAT_SHIPPING_RATE = 5;
 export const FREE_SHIPPING_THRESHOLD = 45;
 
 export const cartShippingAtom = atom((get) => {
@@ -37,7 +37,7 @@ export const cartShippingAtom = atom((get) => {
     return 0;
   }
 
-  return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_RATE;
+  return Math.round(subtotal * 100) > FREE_SHIPPING_THRESHOLD * 100 ? 0 : FLAT_SHIPPING_RATE;
 });
 
 export const cartTotalAtom = atom((get) => get(cartSubtotalAtom) + get(cartShippingAtom));

@@ -6,15 +6,15 @@ import { getRequestLocale } from "@/localization/getRequestLocale";
 import { createLocalePath } from "@/utils/createLocalePath";
 import ContactPageContent from "./ContactPageContent";
 
-export function generateMetadata(): Metadata {
-  const copy = getNamespaceCopy(undefined, "helpContact");
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = getNamespaceCopy(await getRequestLocale(), "helpContact");
   return {
     title: copy.metadata.title,
     description: copy.metadata.description,
   };
 }
 
-// TEST-WAIVER: This Next.js route shell only composes tested child components (ContactForm) and static content.
+// TEST-WAIVER: This Next.js route shell only composes a tested child component and localized content.
 export default async function ContactPage() {
   const locale = await getRequestLocale();
   const copy = getNamespaceCopy(locale, "helpContact");
@@ -30,7 +30,14 @@ export default async function ContactPage() {
         { title: copy.title },
       ]}
     >
-      <ContactPageContent faqHref={faqHref} />
+      <ContactPageContent
+        copy={{
+          emailTitle: copy.emailTitle,
+          emailDescription: copy.emailDescription,
+          faqLink: copy.faqLink,
+        }}
+        faqHref={faqHref}
+      />
     </HelpPageShell>
   );
 }

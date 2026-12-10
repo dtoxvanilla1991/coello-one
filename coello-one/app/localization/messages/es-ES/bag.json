@@ -4,10 +4,10 @@
     "description": "Revisa tu bolsa, ajusta cantidades y paga con seguridad."
   },
   "shippingStatus": {
-    "qualifiedCopy": "Has desbloqueado envio express gratis",
-    "progressCopy": "Anade {amount} mas para envio express gratis",
-    "qualifiedTooltip": "Disfruta del envio express gratuito en este pedido.",
-    "progressTooltip": "El envio express se activa cuando el subtotal alcanza el umbral."
+    "qualifiedCopy": "Has conseguido envio estandar gratis",
+    "progressCopy": "Anade {amount} mas para envio estandar gratis",
+    "qualifiedTooltip": "Disfruta del envio estandar gratuito en este pedido.",
+    "progressTooltip": "El envio estandar gratuito se aplica a pedidos en el Reino Unido superiores a 45 £."
   },
   "header": {
     "bagLabel": "Bolsa ({count})",
@@ -22,7 +22,7 @@
     "discountHelp": "Los codigos de regalo se aplican en el checkout.",
     "title": "Resumen del pedido",
     "subtotal": "Subtotal",
-    "shipping": "Envio express",
+    "shipping": "Envio estandar",
     "shippingFree": "Gratis",
     "total": "Total",
     "taxes": "Impuestos incluidos cuando aplique",

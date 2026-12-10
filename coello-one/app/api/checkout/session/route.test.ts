@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, mock, vi } from "bun:test";
+import { afterAll, beforeEach, describe, expect, it, mock, vi } from "bun:test";
 import { NextRequest } from "next/server";
 
 const createSpy = vi.fn();
@@ -17,10 +17,20 @@ mock.module("@utils/stripe", () => ({
 }));
 
 const { POST } = await import("./route");
+const originalSecretKey = process.env.STRIPE_SECRET_KEY;
 
 describe("POST /api/checkout/session", () => {
   beforeEach(() => {
     createSpy.mockReset();
+    process.env.STRIPE_SECRET_KEY = "sk_test_example";
+  });
+
+  afterAll(() => {
+    if (originalSecretKey === undefined) {
+      delete process.env.STRIPE_SECRET_KEY;
+    } else {
+      process.env.STRIPE_SECRET_KEY = originalSecretKey;
+    }
   });
 
   it("creates an embedded checkout session", async () => {
@@ -39,6 +49,7 @@ describe("POST /api/checkout/session", () => {
     expect(createSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         ui_mode: "embedded",
+        shipping_address_collection: { allowed_countries: ["GB"] },
         line_items: [{ price: "price_1SjsBbDv2pIVjuXc4Zz0oDOW", quantity: 1 }],
         shipping_options: [
           expect.objectContaining({
@@ -49,6 +60,20 @@ describe("POST /api/checkout/session", () => {
         ],
       }),
     );
+  });
+
+  it("refuses live and missing credentials before creating a session", async () => {
+    for (const secretKey of ["sk_live_example", "rk_live_example", ""]) {
+      process.env.STRIPE_SECRET_KEY = secretKey;
+      const request = new NextRequest("http://localhost:3000/api/checkout/session", {
+        method: "POST",
+      });
+
+      const response = await POST(request);
+
+      expect(response.status).toBe(503);
+      expect(createSpy).not.toHaveBeenCalled();
+    }
   });
 
   it("returns a 500 when Stripe fails", async () => {

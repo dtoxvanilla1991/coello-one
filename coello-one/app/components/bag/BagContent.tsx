@@ -51,12 +51,14 @@ export function BagContent() {
 
   const hasItems = items.length > 0;
 
-  const shippingPercent =
-    subtotal === 0 ? 0 : Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
-
-  const remainingForShipping = Math.max(FREE_SHIPPING_THRESHOLD - subtotal, 0);
-
-  const qualifiesForFreeShipping = hasItems && remainingForShipping === 0;
+  const subtotalInPence = Math.round(subtotal * 100);
+  const minimumFreeShippingInPence = FREE_SHIPPING_THRESHOLD * 100 + 1;
+  const qualifiesForFreeShipping = hasItems && subtotalInPence >= minimumFreeShippingInPence;
+  const shippingPercent = Math.min(
+    qualifiesForFreeShipping ? 100 : 99,
+    Math.floor((subtotalInPence / minimumFreeShippingInPence) * 100),
+  );
+  const remainingForShipping = Math.max(minimumFreeShippingInPence - subtotalInPence, 0) / 100;
 
   const shippingCopy = qualifiesForFreeShipping
     ? bagCopy.shippingStatus.qualifiedCopy

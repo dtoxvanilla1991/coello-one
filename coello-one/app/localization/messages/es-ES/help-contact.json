@@ -1,9 +1,12 @@
 {
   "metadata": {
     "title": "Contáctanos | Ayuda Coello",
-    "description": "Conecta con el equipo concierge para asesoría de estilo, soporte de pedidos o consultas de partnership."
+    "description": "Contacta con Coello para consultas sobre productos, pedidos o colaboraciones."
   },
   "title": "Habla con Coello",
-  "description": "Nuestros asesores concierge disfrutan resolviendo dudas de ajuste, estilo y entrenamiento. Elige el canal que mejor te vaya.",
-  "breadcrumbLabel": "Centro de ayuda"
+  "description": "Escríbenos si tienes preguntas sobre los productos Coello o tu pedido.",
+  "breadcrumbLabel": "Centro de ayuda",
+  "emailTitle": "Envíanos un correo",
+  "emailDescription": "Envíanos tu consulta por correo. Para consultas sobre pedidos, incluye tu número de pedido.",
+  "faqLink": "Consulta las preguntas frecuentes"
 }

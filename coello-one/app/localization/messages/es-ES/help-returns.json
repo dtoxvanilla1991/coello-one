@@ -1,1 +1,12 @@
-{}
+{
+  "metadata": {
+    "title": "Devolver un artículo | Ayuda Coello",
+    "description": "Contacta con Coello para devolver o cambiar un artículo."
+  },
+  "title": "Devolver o cambiar un artículo",
+  "description": "Contacta con nosotros para consultar una devolución o cambio.",
+  "breadcrumbLabel": "Centro de ayuda",
+  "contactTitle": "Contacta con nosotros sobre tu devolución",
+  "contactDescription": "Envíanos un correo con tu número de pedido e indícanos si deseas una devolución o un cambio.",
+  "emailReminder": "El enlace puede abrir tu aplicación de correo. Envía el mensaje para contactar con nosotros o copia la dirección en tu aplicación."
+}

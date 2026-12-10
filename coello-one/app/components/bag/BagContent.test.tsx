@@ -72,13 +72,53 @@ describe("BagContent", () => {
     expect(subtotalRow).toBeTruthy();
     expect(within(subtotalRow as HTMLElement).getByText("£135.00")).toBeTruthy();
 
-    const shippingRow = summaryRegion.getByText("Express shipping").parentElement;
+    const shippingRow = summaryRegion.getByText("Standard delivery").parentElement;
     expect(shippingRow).toBeTruthy();
     expect(within(shippingRow as HTMLElement).getByText("Free")).toBeTruthy();
 
     const totalRow = summaryRegion.getByText("Total").closest(".ant-flex");
     expect(totalRow).toBeTruthy();
     expect(within(totalRow as HTMLElement).getByText("£135.00")).toBeTruthy();
+  });
+
+  it("charges £5 at £45 and shows the remaining penny", () => {
+    renderWithCart([
+      {
+        id: "osc-men-gray-m",
+        name: "One Sleeve Classic",
+        image: "/athletes/vertical/coello_one_classic_gray_front.png",
+        price: 45,
+        quantity: 1,
+        size: "M",
+        color: "Gray",
+        fit: "male",
+      },
+    ]);
+
+    expect(screen.getByText("Add £0.01 more for free standard delivery")).toBeTruthy();
+    const row = screen.getByText("Standard delivery").parentElement;
+    expect(row).toBeTruthy();
+    expect(within(row as HTMLElement).getByText("£5.00")).toBeTruthy();
+  });
+
+  it("offers free standard delivery at £45.01", () => {
+    renderWithCart([
+      {
+        id: "osc-men-gray-m",
+        name: "One Sleeve Classic",
+        image: "/athletes/vertical/coello_one_classic_gray_front.png",
+        price: 45.01,
+        quantity: 1,
+        size: "M",
+        color: "Gray",
+        fit: "male",
+      },
+    ]);
+
+    expect(screen.getByText("You have qualified for free standard delivery")).toBeTruthy();
+    const row = screen.getByText("Standard delivery").parentElement;
+    expect(row).toBeTruthy();
+    expect(within(row as HTMLElement).getByText("Free")).toBeTruthy();
   });
 
   it("navigates back to the home route when Continue shopping is pressed", () => {

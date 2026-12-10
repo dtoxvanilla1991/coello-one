@@ -1,16 +1,19 @@
 import { describe, expect, it } from "bun:test";
 import { render, screen } from "@testing-library/react";
+import { getNamespaceCopy } from "@/localization/dictionary";
 import ReturnAnItemContent from "./ReturnAnItemContent";
 
 describe("ReturnAnItemContent", () => {
-  it("shows return steps and concierge link", () => {
-    const contactHref = "/help/contact-us";
+  for (const locale of ["en-GB", "es-ES"]) {
+    it(`offers an honest email route in ${locale}`, () => {
+      const copy = getNamespaceCopy(locale, "helpReturns");
+      render(<ReturnAnItemContent copy={copy} />);
 
-    render(<ReturnAnItemContent contactHref={contactHref} />);
-
-    expect(screen.getByText(/How the return flow works/i)).toBeTruthy();
-    expect(screen.getByText(/Helpful reminders/i)).toBeTruthy();
-    const conciergeLink = screen.getByRole("link", { name: /speak with us/i });
-    expect(conciergeLink.getAttribute("href")).toBe(contactHref);
-  });
+      expect(screen.getByText(copy.emailReminder)).toBeTruthy();
+      expect(screen.getByRole("link", { name: "support@coelloone.com" }).getAttribute("href")).toBe(
+        "mailto:support@coelloone.com",
+      );
+      expect(screen.queryByRole("button", { name: /generate return label/i })).toBeNull();
+    });
+  }
 });
