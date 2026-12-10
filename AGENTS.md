@@ -22,5 +22,4 @@ every task. Report evidence, impact, verification, and uncertainty. Never treat
 a persona or model choice as a substitute for testing, permissions, or human
 approval.
 
-The [AI customization guide](docs/ai-customization.md) describes the local
-Copilot agents and skills, their privacy limits, and the proposed hooks.
+Local Copilot agents and skills may not be available in every checkout.

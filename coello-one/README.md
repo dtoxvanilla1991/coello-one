@@ -86,7 +86,7 @@ To test Stripe webhooks locally, forward events from Stripe to the Next.js webho
 
 ### 2. Persona Protocol
 
-Personas live in [`AGENTS.md`](../AGENTS.md). Before executing a task, use the relevant role's perspective; switch perspectives as the scope changes. Delegate to a specialist only when independent review or context isolation adds value. See the [AI customization guide](../docs/ai-customization.md) for local agents and their limitations.
+Personas live in [`AGENTS.md`](../AGENTS.md). Before executing a task, use the relevant role's perspective; switch perspectives as the scope changes. Delegate to a specialist only when independent review or context isolation adds value. Local agents and skills may not be available in every checkout.
 
 ### 3. Interaction Workflow
 

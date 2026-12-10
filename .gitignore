@@ -4,6 +4,9 @@
 .github/skills/
 .github/hooks/
 
+# Private product and planning documentation
+/docs/
+
 # python backend artifacts
 flask-server/.venv/
 *.egg-info/
