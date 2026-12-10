@@ -7,6 +7,13 @@
 # Private product and planning documentation
 /docs/
 
+# Local credentials and environment configuration
+.env*
+*.key
+*.pem
+*.p12
+*.pfx
+
 # python backend artifacts
 flask-server/.venv/
 *.egg-info/
