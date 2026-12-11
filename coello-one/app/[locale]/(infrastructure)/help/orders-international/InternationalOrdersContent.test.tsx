@@ -1,16 +1,17 @@
 import { describe, expect, it } from "bun:test";
 import { render, screen } from "@testing-library/react";
+import { getTestTranslations } from "@test-utils/translations";
 import InternationalOrdersContent from "./InternationalOrdersContent";
 
 describe("InternationalOrdersContent", () => {
-  it("renders fulfilment highlights and contact link", () => {
+  it("explains UK-only delivery and offers a contact link", () => {
     const contactHref = "/help/contact-us";
 
     render(<InternationalOrdersContent contactHref={contactHref} />);
 
-    expect(screen.getByText(/Fulfilment network/i)).toBeTruthy();
-    expect(screen.getByText(/Currency coverage/i)).toBeTruthy();
-    const contactLink = screen.getByRole("link", { name: /Contact Us/i });
+    const copy = getTestTranslations("helpOrdersInternational");
+    expect(screen.getByText(copy.coverage)).toBeTruthy();
+    const contactLink = screen.getByRole("link", { name: copy.contactLabel });
     expect(contactLink.getAttribute("href")).toBe(contactHref);
   });
 });

@@ -23,6 +23,15 @@ export const db = new SQL(
         password: process.env.DB_PASS_DEV!,
         database: process.env.DB_NAME_DEV!,
         port: 3306,
+        // TEST-WAIVER: CA selection is verified by the real-database smoke test, including an untrusted CA.
+        ...(process.env.DB_CA_CERT_DEV
+          ? {
+              tls: {
+                ca: Bun.file(process.env.DB_CA_CERT_DEV),
+                rejectUnauthorized: true,
+              },
+            }
+          : {}),
       },
 );
 

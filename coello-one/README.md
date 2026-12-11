@@ -69,6 +69,8 @@ To test Stripe webhooks locally, forward events from Stripe to the Next.js webho
 
 5. **Formatting hooks:** staged TS/TSX files auto-format with Prettier; staged Python files auto-format with Black. Resolve hook output before committing.
 
+For a development MySQL server using a private CA, set `DB_CA_CERT_DEV` to the CA certificate path. The development connection then verifies the server certificate. Leave it unset only for a trusted local server configured without TLS.
+
 ---
 
 ## AI Operations Handbook

@@ -1,23 +1,28 @@
 import type { Metadata } from "next";
 import HelpPageShell from "@components/help/HelpPageShell";
+import { getNamespaceCopy } from "@/localization/dictionary";
+import { getRequestLocale } from "@/localization/getRequestLocale";
 import { createLocalePath } from "@/utils/createLocalePath";
 import ReturnsPolicyContent from "./ReturnsPolicyContent";
 
-export const metadata: Metadata = {
-  title: "Returns Policy | Coello Help",
-  description:
-    "Understand Coello's returns window, exchange options, and how refunds are processed.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = getNamespaceCopy(await getRequestLocale(), "helpReturns").policy;
+  return { title: copy.metadata.title, description: copy.metadata.description };
+}
 
 // TEST-WAIVER: Route shell stitches together static policy content; deeper behavior lives in dedicated forms.
-export default function ReturnsPolicyPage() {
+export default async function ReturnsPolicyPage() {
+  const copy = getNamespaceCopy(await getRequestLocale(), "helpReturns");
   const withLocalePath = createLocalePath();
 
   return (
     <HelpPageShell
-      title="Returns policy"
-      description="We engineered the returns flow to be as frictionless as your training session."
-      breadcrumb={[{ title: "Help Centre", href: withLocalePath("help") }, { title: "Returns" }]}
+      title={copy.policy.title}
+      description={copy.policy.description}
+      breadcrumb={[
+        { title: copy.breadcrumbLabel, href: withLocalePath("help") },
+        { title: copy.policy.title },
+      ]}
     >
       <ReturnsPolicyContent />
     </HelpPageShell>

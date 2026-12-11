@@ -1,128 +1,41 @@
 "use client";
 
-import { Card, Flex, Grid, Timeline, Typography } from "antd";
+import { Flex, Typography } from "antd";
 import { useTranslations } from "@/localization/useTranslations";
-import DeliveryCalculator from "./DeliveryCalculator";
-import DeliveryMatrixTable from "./DeliveryMatrixTable";
-import type { DeliveryPromise, DeliveryTier, DutyInsight, PackingStep } from "./types";
 
 const { Title, Paragraph } = Typography;
-const { useBreakpoint } = Grid;
 
-type DeliveryInformationContentProps = {
-  tiers?: DeliveryTier[];
-  promises?: DeliveryPromise[];
-  packingSteps?: PackingStep[];
-  dutyInsights?: DutyInsight[];
-};
-
-// TEST-WAIVER: Pure presentational aggregator; behavior is exercised via DeliveryCalculator and higher-level page tests.
-export function DeliveryInformationContent({
-  tiers,
-  promises,
-  packingSteps,
-  dutyInsights,
-}: DeliveryInformationContentProps) {
-  const deliveryCopy = useTranslations("helpDelivery");
-  const screens = useBreakpoint();
-  const resolvedTiers = tiers ?? deliveryCopy.tiers;
-  const resolvedPromises = promises ?? deliveryCopy.promises;
-  const resolvedPackingSteps = packingSteps ?? deliveryCopy.packingSteps;
-  const resolvedDutyInsights = dutyInsights ?? deliveryCopy.dutyInsights;
+export function DeliveryInformationContent() {
+  const copy = useTranslations("helpDelivery");
 
   return (
-    <Flex vertical gap={24} className="md:gap-8">
-      <DeliveryCalculator tiers={resolvedTiers as DeliveryTier[]} />
-
-      <Card className="border-gray-200" classNames={{ body: "p-4 md:p-6" }}>
-        <Flex vertical gap={16}>
-          <Title level={3} className="mb-0! text-xl md:text-2xl">
-            {deliveryCopy.sections.speedsTitle}
+    <Flex vertical className="mt-4 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      <Flex vertical gap={12} className="bg-gray-950 px-6 py-8 md:px-10 md:py-12">
+        <Title level={2} className="mb-0! text-xl! font-semibold text-white! md:text-2xl!">
+          {copy.ratesTitle}
+        </Title>
+        <Paragraph className="mb-0! max-w-2xl text-base leading-7 text-gray-200 md:text-lg">
+          {copy.rates}
+        </Paragraph>
+      </Flex>
+      <Flex vertical className="px-6 md:px-10">
+        <Flex vertical gap={8} className="border-b border-gray-200 py-7 md:py-9">
+          <Title level={2} className="mb-0! text-xl! font-semibold">
+            {copy.coverageTitle}
           </Title>
-          <Paragraph className="mb-0! text-sm text-gray-600 md:text-base">
-            {deliveryCopy.sections.speedsDescription}
+          <Paragraph className="mb-0! max-w-2xl text-base leading-7 text-gray-600">
+            {copy.coverage}
           </Paragraph>
-          <DeliveryMatrixTable
-            tiers={resolvedTiers as DeliveryTier[]}
-            columnCopy={deliveryCopy.matrixColumns}
-          />
         </Flex>
-      </Card>
-
-      <Card className="border-gray-200 bg-white/70" classNames={{ body: "p-4 md:p-6" }}>
-        <Flex vertical gap={16}>
-          <Title level={3} className="mb-0! text-xl md:text-2xl">
-            {deliveryCopy.sections.promisesTitle}
+        <Flex vertical gap={8} className="py-7 md:py-9">
+          <Title level={2} className="mb-0! text-xl! font-semibold">
+            {copy.dispatchTitle}
           </Title>
-          <Flex gap={12} wrap className="flex-col md:flex-row">
-            {resolvedPromises.map((promise) => (
-              <Card
-                key={promise.title}
-                className="w-full border-gray-200 md:max-w-[320px] md:flex-1"
-                classNames={{ body: "p-4" }}
-              >
-                <Flex vertical gap={8}>
-                  <Title level={4} className="mb-0! text-base font-semibold md:text-lg">
-                    {promise.title}
-                  </Title>
-                  <Paragraph className="mb-0! text-sm text-gray-600 md:text-base">
-                    {promise.description}
-                  </Paragraph>
-                </Flex>
-              </Card>
-            ))}
-          </Flex>
+          <Paragraph className="mb-0! max-w-2xl text-base leading-7 text-gray-600">
+            {copy.dispatch}
+          </Paragraph>
         </Flex>
-      </Card>
-
-      <Card className="border-gray-200" classNames={{ body: "p-4 md:p-6" }}>
-        <Flex vertical gap={16}>
-          <Title level={3} className="mb-0! text-xl md:text-2xl">
-            {deliveryCopy.sections.packingTitle}
-          </Title>
-          <Timeline
-            mode={screens.md ? "alternate" : "start"}
-            items={resolvedPackingSteps.map((step) => ({
-              content: (
-                <Flex vertical gap={4}>
-                  <Title level={4} className="mb-0! text-base font-semibold">
-                    {step.title}
-                  </Title>
-                  <Paragraph className="mb-0! text-sm text-gray-600 md:text-base">
-                    {step.description}
-                  </Paragraph>
-                </Flex>
-              ),
-            }))}
-          />
-        </Flex>
-      </Card>
-
-      <Card className="border-gray-200 bg-white/60" classNames={{ body: "p-4 md:p-6" }}>
-        <Flex vertical gap={16}>
-          <Title level={3} className="mb-0! text-xl md:text-2xl">
-            {deliveryCopy.sections.dutiesTitle}
-          </Title>
-          <Flex gap={12} wrap className="flex-col md:flex-row">
-            {resolvedDutyInsights.map((insight) => (
-              <Card
-                key={insight.market}
-                className="w-full border-gray-200 md:max-w-[320px] md:flex-1"
-                classNames={{ body: "p-4" }}
-              >
-                <Flex vertical gap={8}>
-                  <Title level={4} className="mb-0! text-base font-semibold md:text-lg">
-                    {insight.market}
-                  </Title>
-                  <Paragraph className="mb-0! text-sm text-gray-600 md:text-base">
-                    {insight.detail}
-                  </Paragraph>
-                </Flex>
-              </Card>
-            ))}
-          </Flex>
-        </Flex>
-      </Card>
+      </Flex>
     </Flex>
   );
 }

@@ -5,15 +5,15 @@ import { getRequestLocale } from "@/localization/getRequestLocale";
 import { createLocalePath } from "@/utils/createLocalePath";
 import { DeliveryInformationContent } from "./DeliveryInformationContent";
 
-export function generateMetadata(): Metadata {
-  const copy = getNamespaceCopy(undefined, "helpDelivery");
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = getNamespaceCopy(await getRequestLocale(), "helpDelivery");
   return {
     title: copy.metadata.title,
     description: copy.metadata.description,
   };
 }
 
-// TEST-WAIVER: Route shell defers behavior to DeliveryInformationContent and createLocalePath, both covered in tests.
+// TEST-WAIVER: Route shell composes localized content and a tested child component.
 export default async function DeliveryInformationPage() {
   const locale = await getRequestLocale();
   const withLocalePath = createLocalePath();

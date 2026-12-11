@@ -6,8 +6,8 @@ import { getRequestLocale } from "@/localization/getRequestLocale";
 import { createLocalePath } from "@/utils/createLocalePath";
 import InternationalOrdersContent from "./InternationalOrdersContent";
 
-export function generateMetadata(): Metadata {
-  const copy = getNamespaceCopy(undefined, "helpOrdersInternational");
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = getNamespaceCopy(await getRequestLocale(), "helpOrdersInternational");
   return {
     title: copy.metadata.title,
     description: copy.metadata.description,

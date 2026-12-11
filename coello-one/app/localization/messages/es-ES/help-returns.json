@@ -8,5 +8,21 @@
   "breadcrumbLabel": "Centro de ayuda",
   "contactTitle": "Contacta con nosotros sobre tu devolución",
   "contactDescription": "Envíanos un correo con tu número de pedido e indícanos si deseas una devolución o un cambio.",
-  "emailReminder": "El enlace puede abrir tu aplicación de correo. Envía el mensaje para contactar con nosotros o copia la dirección en tu aplicación."
+  "emailReminder": "El enlace puede abrir tu aplicación de correo. Envía el mensaje para contactar con nosotros o copia la dirección en tu aplicación.",
+  "policy": {
+    "metadata": {
+      "title": "Política de devoluciones | Ayuda Coello",
+      "description": "Información sobre cómo cancelar y devolver un pedido en el Reino Unido."
+    },
+    "title": "Política de devoluciones",
+    "description": "Cómo cancelar o devolver un pedido en el Reino Unido.",
+    "cancellationTitle": "Si cambias de opinión",
+    "cancellation": "En la mayoría de los pedidos online puedes comunicarnos que quieres cancelar en un plazo de 14 días desde la recepción. Después, devuelve los productos en un plazo de 14 días desde que nos lo comuniques.",
+    "contact": "Envíanos un correo con tu número de pedido para comunicarnos la cancelación o consultar una devolución. Te facilitaremos las instrucciones de devolución.",
+    "postageTitle": "Gastos de devolución y reembolsos",
+    "postage": "Si devuelves el pedido porque has cambiado de opinión, pagas los gastos de envío de la devolución. Cuando canceles el pedido completo, reembolsaremos el coste del envío estándar de ida. El reembolso puede reducirse si la manipulación de los productos más allá de lo necesario para examinarlos reduce su valor.",
+    "refundTiming": "Realizaremos el reembolso en un plazo de 14 días desde que recibamos los productos devueltos o, si es antes, desde que recibamos una prueba de que los has enviado.",
+    "faultsTitle": "Artículos defectuosos o incorrectos",
+    "faults": "Si un artículo es defectuoso o incorrecto, contacta con nosotros. Esta política no afecta a tus derechos legales."
+  }
 }

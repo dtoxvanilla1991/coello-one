@@ -8,5 +8,21 @@
   "breadcrumbLabel": "Help Centre",
   "contactTitle": "Contact us about your return",
   "contactDescription": "Email us with your order number and tell us whether you would like a return or exchange.",
-  "emailReminder": "The link may open your email app. Send the message to contact us, or copy the address into your email app."
+  "emailReminder": "The link may open your email app. Send the message to contact us, or copy the address into your email app.",
+  "policy": {
+    "metadata": {
+      "title": "Returns Policy | Coello Help",
+      "description": "Information about cancelling and returning a UK order."
+    },
+    "title": "Returns policy",
+    "description": "How to cancel or return a UK order.",
+    "cancellationTitle": "Changing your mind",
+    "cancellation": "For most online orders, you can tell us you want to cancel within 14 days of receiving your order. Then return the goods within 14 days of telling us.",
+    "contact": "Email us with your order number to tell us you want to cancel or to discuss a return. We will provide return instructions.",
+    "postageTitle": "Return postage and refunds",
+    "postage": "For a change-of-mind return, you pay the cost of returning the goods. We will refund the standard outbound delivery charge when you cancel the whole order. Your refund may be reduced if handling the goods beyond what is necessary to inspect them reduces their value.",
+    "refundTiming": "We will issue the refund within 14 days of receiving the returned goods or, if earlier, receiving evidence that you sent them back.",
+    "faultsTitle": "Faulty or incorrect items",
+    "faults": "If an item is faulty or incorrect, contact us. Your statutory rights are not affected by this policy."
+  }
 }

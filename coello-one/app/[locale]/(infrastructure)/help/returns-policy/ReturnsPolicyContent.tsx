@@ -1,137 +1,56 @@
 "use client";
 
-import { Card, Collapse, Flex, Statistic, Timeline, Typography } from "antd";
-import type { CollapseProps } from "antd";
-import { RETURN_FAQ, RETURN_HIGHLIGHTS, RETURN_STEPS } from "./constants";
+import { Flex, Typography } from "antd";
+import { SUPPORT_EMAIL } from "@config/support";
+import { useTranslations } from "@/localization/useTranslations";
 
-const { Title, Paragraph, Text } = Typography;
-
-const eligibilityChecklist = [
-  "Garments must be unused beyond try-on and include the sleeve seal.",
-  "All packaging, authenticity cards, and extras travel back with the return.",
-  "Bundle promotions can be partially returned—remaining pieces recalibrate discounts automatically.",
-];
+const { Title, Paragraph, Link } = Typography;
 
 export default function ReturnsPolicyContent() {
-  const faqItems: CollapseProps["items"] = RETURN_FAQ.map((entry, index) => ({
-    key: `return-faq-${index}`,
-    label: <Text className="font-medium text-gray-900">{entry.question}</Text>,
-    children: <Paragraph className="mb-0! text-gray-600">{entry.answer}</Paragraph>,
-  }));
+  const copy = useTranslations("helpReturns").policy;
 
   return (
-    <Flex vertical gap={24}>
-      <Card className="border-gray-200">
-        <Flex vertical gap={16}>
-          <Title level={3} className="mb-0! text-2xl">
-            Your 30-day promise
-          </Title>
-          <Paragraph className="mb-0! text-gray-600">
-            Start a return within 30 days of delivery (extended to 45 days for November and December
-            purchases). We refund to your original payment method or convert instantly to Coello
-            credit—your choice every time.
+    <Flex vertical className="mt-4 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      <Flex vertical gap={12} className="bg-gray-950 px-6 py-8 md:px-10 md:py-12">
+        <Title level={2} className="mb-0! text-xl! font-semibold text-white! md:text-2xl!">
+          {copy.cancellationTitle}
+        </Title>
+        <Paragraph className="mb-0! max-w-2xl text-base leading-7 text-gray-200 md:text-lg">
+          {copy.cancellation}
+        </Paragraph>
+      </Flex>
+      <Flex vertical className="px-6 md:px-10">
+        <Flex vertical gap={10} className="border-b border-gray-200 py-7 md:py-9">
+          <Paragraph className="mb-0! max-w-2xl text-base leading-7 text-gray-600">
+            {copy.contact}
           </Paragraph>
-          <Flex gap={16} wrap>
-            {RETURN_HIGHLIGHTS.map((highlight) => (
-              <Card
-                key={highlight.title}
-                className="w-full border-gray-200 md:max-w-[320px] md:flex-1"
-              >
-                <Flex vertical gap={8}>
-                  <Title level={4} className="mb-0! text-lg font-semibold">
-                    {highlight.title}
-                  </Title>
-                  <Paragraph className="mb-0! text-gray-600">{highlight.description}</Paragraph>
-                </Flex>
-              </Card>
-            ))}
-          </Flex>
+          <Link
+            className="w-fit font-semibold underline underline-offset-4"
+            href={`mailto:${SUPPORT_EMAIL}`}
+          >
+            {SUPPORT_EMAIL}
+          </Link>
         </Flex>
-      </Card>
-
-      <Card className="border-gray-200 bg-white/70">
-        <Flex vertical gap={16}>
-          <Title level={3} className="mb-0! text-2xl">
-            Refund timing snapshot
+        <Flex vertical gap={10} className="border-b border-gray-200 py-7 md:py-9">
+          <Title level={2} className="mb-0! text-xl! font-semibold">
+            {copy.postageTitle}
           </Title>
-          <Flex gap={16} wrap>
-            <Card className="w-full border-gray-200 md:max-w-[220px] md:flex-1">
-              <Statistic
-                title="Refunds land in"
-                value="3-5 days"
-                styles={{ content: { fontSize: "1.5rem" } }}
-              />
-              <Text className="text-sm text-gray-500">
-                from the moment the warehouse scans your sleeve
-              </Text>
-            </Card>
-            <Card className="w-full border-gray-200 md:max-w-[220px] md:flex-1">
-              <Statistic
-                title="Credit issued"
-                value="Instantly"
-                styles={{ content: { fontSize: "1.5rem" } }}
-              />
-              <Text className="text-sm text-gray-500">
-                usable in checkout as soon as you confirm
-              </Text>
-            </Card>
-            <Card className="w-full border-gray-200 md:max-w-[220px] md:flex-1">
-              <Statistic
-                title="Exchange prep"
-                value="Under 24h"
-                styles={{ content: { fontSize: "1.5rem" } }}
-              />
-              <Text className="text-sm text-gray-500">
-                replacement sleeves pulled as soon as you request
-              </Text>
-            </Card>
-          </Flex>
+          <Paragraph className="mb-0! max-w-2xl text-base leading-7 text-gray-600">
+            {copy.postage}
+          </Paragraph>
+          <Paragraph className="mb-0! max-w-2xl text-base leading-7 text-gray-600">
+            {copy.refundTiming}
+          </Paragraph>
         </Flex>
-      </Card>
-
-      <Card className="border-gray-200">
-        <Flex vertical gap={16}>
-          <Title level={3} className="mb-0! text-2xl">
-            How the process flows
+        <Flex vertical gap={8} className="py-7 md:py-9">
+          <Title level={2} className="mb-0! text-xl! font-semibold">
+            {copy.faultsTitle}
           </Title>
-          <Timeline
-            items={RETURN_STEPS.map((step) => ({
-              content: (
-                <Flex vertical gap={4}>
-                  <Title level={4} className="mb-0! text-base font-semibold">
-                    {step.title}
-                  </Title>
-                  <Paragraph className="mb-0! text-gray-600">{step.description}</Paragraph>
-                </Flex>
-              ),
-            }))}
-          />
+          <Paragraph className="mb-0! max-w-2xl text-base leading-7 text-gray-600">
+            {copy.faults}
+          </Paragraph>
         </Flex>
-      </Card>
-
-      <Card className="border-gray-200 bg-white/60">
-        <Flex vertical gap={16}>
-          <Title level={3} className="mb-0! text-2xl">
-            Eligibility checklist
-          </Title>
-          <Flex vertical gap={8} role="list">
-            {eligibilityChecklist.map((item) => (
-              <div key={item} role="listitem">
-                <Text className="text-gray-600">{item}</Text>
-              </div>
-            ))}
-          </Flex>
-        </Flex>
-      </Card>
-
-      <Card className="border-gray-200">
-        <Flex vertical gap={16}>
-          <Title level={3} className="mb-0! text-2xl">
-            Quick answers
-          </Title>
-          <Collapse items={faqItems} bordered={false} />
-        </Flex>
-      </Card>
+      </Flex>
     </Flex>
   );
 }
