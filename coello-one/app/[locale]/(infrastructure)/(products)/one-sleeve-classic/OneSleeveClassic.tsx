@@ -10,14 +10,16 @@ import {
   CloseOutlined,
 } from "@ant-design/icons";
 import Image from "next/image";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type { ColumnsType } from "antd/es/table";
-import { useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { ProductDetailShell } from "@/components/product/ProductDetailShell";
-import { incrementCartAtom } from "@/store/cartStore";
+import { useInventoryAvailability } from "@/hooks/useInventoryAvailability";
+import { cartItemsAtom, cartVariantId, incrementCartAtom } from "@/store/cartStore";
+import { MAX_CART_ITEM_QUANTITY } from "@config/cart";
 import type { Color, Gender, SizeGuideRow } from "./types";
-import { getLiveStock, type LiveStockResponse } from "./actions";
 import { useTranslations } from "@/localization/useTranslations";
+import { formatMessage } from "@/localization/formatMessage";
 import {
   DEFAULT_COLOR_NAME,
   DEFAULT_GENDER,
@@ -95,7 +97,14 @@ function productReducer(state: State, action: Action): State {
         mainImage: action.payload,
       };
     case "HYDRATE":
-      return action.payload;
+      return {
+        ...action.payload,
+        mainImage:
+          state.selectedGender === action.payload.selectedGender &&
+          state.selectedColor.name === action.payload.selectedColor.name
+            ? state.mainImage
+            : action.payload.mainImage,
+      };
     default:
       return state;
   }
@@ -106,17 +115,30 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
   const [state, dispatch] = useReducer(productReducer, initialState);
   const { selectedGender, selectedColor, selectedSize, mainImage } = state;
   const productNameSlug = PRODUCT_NAME_SLUG;
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const pathname = usePathname();
   const incrementCart = useSetAtom(incrementCartAtom);
+  const cartItems = useAtomValue(cartItemsAtom);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const mainImageRef = useRef<HTMLDivElement | null>(null);
-  const hasHydratedFromQuery = useRef(false);
   const screens = useBreakpoint();
   const isMobile = !screens.md;
   const productCopy = useTranslations("product");
-  const [liveStock, setLiveStock] = useState<LiveStockResponse | null>(null);
+  const deliveryCopy = useTranslations("home").salesBlock;
+  const classicCopy = productCopy.classic;
+  const selectedCartId = cartVariantId({
+    productSlug: productNameSlug,
+    fit: selectedGender,
+    color: selectedColor.name,
+    size: selectedSize,
+  });
+  const atCartLimit =
+    (cartItems.find((item) => item.id === selectedCartId)?.quantity ?? 0) >= MAX_CART_ITEM_QUANTITY;
+  const availability = useInventoryAvailability({
+    product: productNameSlug,
+    fit: selectedGender,
+    color: selectedColor.name,
+    size: selectedSize,
+  });
 
   const currentVariant = product.variants[selectedGender];
 
@@ -128,47 +150,34 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
     preloadImages(activeImages);
   }, [activeImages]);
 
-  useEffect(() => {
-    let isActive = true;
-
-    void getLiveStock(productNameSlug).then((result) => {
-      if (isActive) {
-        setLiveStock(result);
-      }
-    });
-
-    return () => {
-      isActive = false;
-    };
-  }, [productNameSlug]);
-
   const sizeGuideColumns: ColumnsType<SizeGuideRow> = useMemo(
     () => [
-      { title: "Size", dataIndex: "size", key: "size", align: "center" },
+      { title: classicCopy.size, dataIndex: "size", key: "size", align: "center" },
       {
-        title: "Chest (cm)",
+        title: classicCopy.chest,
         dataIndex: "chest",
         key: "chest",
         align: "center",
       },
       {
-        title: "Waist (cm)",
+        title: classicCopy.waist,
         dataIndex: "waist",
         key: "waist",
         align: "center",
       },
       {
-        title: "Hips (cm)",
+        title: classicCopy.hips,
         dataIndex: "hips",
         key: "hips",
         align: "center",
       },
     ],
-    [],
+    [classicCopy],
   );
 
   useEffect(() => {
-    if (hasHydratedFromQuery.current) {
+    // Ignore a router snapshot superseded by a newer history update.
+    if (searchParams.toString() !== new URLSearchParams(window.location.search).toString()) {
       return;
     }
 
@@ -197,39 +206,15 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
         mainImage: getImagesForColor(colorFromQuery.name, product.images)[0],
       },
     });
-    hasHydratedFromQuery.current = true;
-  }, [searchParams, product, productData]);
+  }, [searchParams, product]);
 
-  useEffect(() => {
-    if (!hasHydratedFromQuery.current) {
-      return;
-    }
-
-    const params = new URLSearchParams(searchParams?.toString() ?? "");
-    let changed = false;
-
-    if (params.get("gender") !== selectedGender) {
-      params.set("gender", selectedGender);
-      changed = true;
-    }
-    if (params.get("color") !== selectedColor.name) {
-      params.set("color", selectedColor.name);
-      changed = true;
-    }
-    if (params.get("size") !== selectedSize) {
-      params.set("size", selectedSize);
-      changed = true;
-    }
-
-    if (!changed) {
-      return;
-    }
-
-    const queryString = params.toString();
-    router.replace(queryString ? `${pathname}?${queryString}` : (pathname ?? "/"), {
-      scroll: false,
-    });
-  }, [selectedGender, selectedColor.name, selectedSize, searchParams, router, pathname]);
+  const updateVariantUrl = (gender: Gender, color: Color, size: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("gender", gender);
+    url.searchParams.set("color", color.name);
+    url.searchParams.set("size", size);
+    window.history.replaceState(null, "", url);
+  };
 
   const handleGenderChange = (gender: Gender) => {
     const variant = product.variants[gender];
@@ -248,6 +233,7 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
         mainImage: nextImages[0],
       },
     });
+    updateVariantUrl(gender, fallbackColor, selectedSize);
   };
 
   const handleAddToBag = () => {
@@ -258,7 +244,7 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
     const priceValue = Number.parseFloat(product.price.replace(/[^0-9.]/g, "")) || 0;
 
     const cartItem = {
-      id: `${productNameSlug}-${selectedGender}-${selectedColor.name}-${selectedSize}`,
+      productSlug: productNameSlug,
       name: product.name,
       image: mainImage,
       price: priceValue,
@@ -267,8 +253,14 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
       fit: selectedGender,
     } as const;
 
-    if (!bagButton || !mainContainer || !sourceImage) {
-      incrementCart(cartItem);
+    if (!incrementCart(cartItem)) return;
+
+    if (
+      !bagButton ||
+      !mainContainer ||
+      !sourceImage ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
@@ -290,10 +282,7 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
 
     document.body.appendChild(clone);
 
-    const finish = () => {
-      clone.remove();
-      incrementCart(cartItem);
-    };
+    const finish = () => clone.remove();
 
     if (typeof clone.animate !== "function") {
       requestAnimationFrame(finish);
@@ -329,6 +318,7 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
   const genderControl = (
     <Radio.Group
       name={`${productNameSlug}-gender`}
+      aria-label={classicCopy.fit}
       value={selectedGender}
       onChange={(event) => handleGenderChange(event.target.value as Gender)}
       optionType="button"
@@ -336,16 +326,22 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
       className="w-full"
     >
       <Space>
-        <Radio.Button value="male" className="min-w-24">
+        <Radio.Button
+          value="male"
+          className="inline-flex! h-11! min-w-24 items-center justify-center"
+        >
           <Space size={8} align="center">
-            <ManOutlined />
-            <span>Male</span>
+            <ManOutlined aria-hidden="true" />
+            <span>{classicCopy.male}</span>
           </Space>
         </Radio.Button>
-        <Radio.Button value="female" className="min-w-24">
+        <Radio.Button
+          value="female"
+          className="inline-flex! h-11! min-w-24 items-center justify-center"
+        >
           <Space size={8} align="center">
-            <WomanOutlined />
-            <span>Female</span>
+            <WomanOutlined aria-hidden="true" />
+            <span>{classicCopy.female}</span>
           </Space>
         </Radio.Button>
       </Space>
@@ -359,11 +355,13 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
 
       dispatch({ type: "SET_COLOR", payload: nextColor });
       dispatch({ type: "SET_IMAGE", payload: nextImages[0] });
+      updateVariantUrl(selectedGender, nextColor, selectedSize);
     }
   };
 
   const handleSizeChange = (value: string) => {
     dispatch({ type: "SET_SIZE", payload: value });
+    updateVariantUrl(selectedGender, selectedColor, value);
   };
 
   const handleOpenSizeGuide = () => setIsSizeGuideOpen(true);
@@ -404,7 +402,10 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
                   >
                     <Image
                       src={img}
-                      alt={`${product.name} thumbnail ${index + 1}`}
+                      alt={formatMessage(classicCopy.thumbnail, {
+                        product: product.name,
+                        number: index + 1,
+                      })}
                       fill
                       sizes="33vw"
                       className="object-cover"
@@ -424,9 +425,14 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
               {product.price}
             </Text>
 
+            <Flex vertical gap={4}>
+              <Text strong>{deliveryCopy.title}</Text>
+              <Text type="secondary">{deliveryCopy.description}</Text>
+            </Flex>
+
             <Flex vertical gap={12}>
               <Text strong className="text-xs text-gray-500 uppercase">
-                Fit
+                {classicCopy.fit}
               </Text>
               {genderControl}
             </Flex>
@@ -434,11 +440,12 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
             <Flex vertical gap={12}>
               <Flex wrap="wrap" align="center" gap={16}>
                 <Text strong>
-                  COLOR:{" "}
+                  {classicCopy.color.toUpperCase()}:{" "}
                   <span className="inline-block min-w-[7ch] font-normal">{selectedColor.name}</span>
                 </Text>
                 <Radio.Group
                   name={`${productNameSlug}-color`}
+                  aria-label={classicCopy.color}
                   value={selectedColor.name}
                   onChange={(event) => handleColorChange(event.target.value)}
                   className="flex items-center"
@@ -452,9 +459,9 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
                         <Radio.Button
                           key={color.name}
                           value={color.name}
-                          aria-label={`Color ${color.name}`}
+                          aria-label={formatMessage(classicCopy.colorOption, { color: color.name })}
                           aria-checked={isSelected}
-                          className="border-0! bg-transparent! p-0! shadow-none! focus-visible:ring-0 focus-visible:outline-none"
+                          className="inline-flex! size-11! items-center justify-center rounded-full! border-0! bg-transparent! p-0! shadow-none! focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-black"
                           onMouseEnter={() => preloadImages(colorImages)}
                           onFocus={() => preloadImages(colorImages)}
                         >
@@ -477,54 +484,57 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
             </Flex>
 
             <Flex vertical gap={12}>
-              <Text strong>SIZE</Text>
+              <Text strong>{classicCopy.size.toUpperCase()}</Text>
               <Radio.Group
                 name={`${productNameSlug}-size`}
+                aria-label={classicCopy.size}
                 value={selectedSize}
                 onChange={(event) => handleSizeChange(event.target.value)}
-                className="w-full"
+                className="flex! w-full gap-2"
                 optionType="button"
                 buttonStyle="solid"
               >
-                <Space>
-                  {product.sizes.map((size) => (
-                    <Radio.Button
-                      key={size}
-                      value={size}
-                      aria-label={`Size ${size}`}
-                      aria-checked={selectedSize === size}
-                      className="w-24 text-center"
-                    >
-                      {size}
-                    </Radio.Button>
-                  ))}
-                </Space>
+                {product.sizes.map((size) => (
+                  <Radio.Button
+                    key={size}
+                    value={size}
+                    aria-label={formatMessage(classicCopy.sizeOption, { size })}
+                    aria-checked={selectedSize === size}
+                    className="flex! h-11! min-w-0 flex-1 items-center justify-center"
+                  >
+                    {size}
+                  </Radio.Button>
+                ))}
               </Radio.Group>
-              <AvailabilityLabel
-                copy={productCopy.availability}
-                selectedSize={selectedSize}
-                liveStock={liveStock}
-              />
+              <Text type="secondary" aria-live="polite">
+                {productCopy.availability[availability]}
+              </Text>
+              {atCartLimit && (
+                <Text aria-live="polite">
+                  {formatMessage(productCopy.cartLimit, { quantity: MAX_CART_ITEM_QUANTITY })}
+                </Text>
+              )}
             </Flex>
 
             <Button
               type="link"
               size="small"
-              icon={<InfoCircleOutlined />}
+              icon={<InfoCircleOutlined aria-hidden="true" />}
               onClick={handleOpenSizeGuide}
-              className="w-fit p-0!"
+              className="min-h-11! w-fit p-0!"
             >
-              Size Guide
+              {classicCopy.sizeGuide}
             </Button>
 
             <Button
               type="primary"
               size="large"
-              icon={<ShoppingCartOutlined />}
-              className="w-full bg-black text-white uppercase hover:bg-gray-800"
+              icon={<ShoppingCartOutlined aria-hidden="true" />}
+              className="min-h-11! w-full bg-black text-white uppercase hover:bg-gray-800"
               onClick={handleAddToBag}
+              disabled={availability === "unavailable" || atCartLimit}
             >
-              Add to Bag
+              {classicCopy.addToBag}
             </Button>
           </Space>
         </Col>
@@ -537,8 +547,9 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
         centered={!isMobile}
         width={isMobile ? "100%" : 560}
         className={isMobile ? "max-w-full!" : undefined}
+        closable={{ "aria-label": classicCopy.closeSizeGuide }}
         closeIcon={<CloseOutlined className="me-10 text-lg" />}
-        title={`${selectedGender === "male" ? "Men's" : "Women's"} Size Guide`}
+        title={selectedGender === "male" ? classicCopy.mensSizeGuide : classicCopy.womensSizeGuide}
       >
         <Table
           columns={sizeGuideColumns}
@@ -551,42 +562,5 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
     </ProductDetailShell>
   );
 };
-
-type AvailabilityCopy = {
-  checkAvailability: string;
-  inStock: string;
-  lowStock: string;
-  outOfStock: string;
-};
-
-function AvailabilityLabel({
-  copy,
-  selectedSize,
-  liveStock,
-}: {
-  copy: AvailabilityCopy;
-  selectedSize: string;
-  liveStock: LiveStockResponse | null;
-}) {
-  const quantity = liveStock?.sizes[selectedSize];
-
-  if (typeof quantity !== "number") {
-    return <Text type="secondary">{copy.checkAvailability}</Text>;
-  }
-
-  if (quantity <= 0) {
-    return <Text type="danger">{copy.outOfStock}</Text>;
-  }
-
-  if (quantity < 5) {
-    return (
-      <Text type="warning" strong>
-        {copy.lowStock}
-      </Text>
-    );
-  }
-
-  return <Text type="success">{copy.inStock}</Text>;
-}
 
 export default OneSleeveClassic;

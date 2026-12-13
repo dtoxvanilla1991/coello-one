@@ -29,7 +29,15 @@ describe("checkout namespace shape", () => {
       "title",
       "subtitle",
       "loading",
+      "checkingOrder",
+      "delivery",
       "error",
+      "bagChanged",
+      "bagChangedDuringPayment",
+      "storageUnavailable",
+      "expired",
+      "restart",
+      "reviewBag",
       "retry",
       "secureNote",
       "secureDescription",
@@ -40,17 +48,20 @@ describe("checkout namespace shape", () => {
       "amountLabel",
       "customerLabel",
       "orderLabel",
+      "statusRefreshError",
       "missingSession",
       "ctaPrimary",
       "ctaSecondary",
       "success",
       "processing",
+      "failed",
       "open",
       "error",
     ]);
 
     expectExactKeys((en.returnPage as JsonObject).success, ["badge", "body"]);
     expectExactKeys((en.returnPage as JsonObject).processing, ["badge", "body"]);
+    expectExactKeys((en.returnPage as JsonObject).failed, ["badge", "body"]);
     expectExactKeys((en.returnPage as JsonObject).open, ["badge", "body"]);
     expectExactKeys((en.returnPage as JsonObject).error, ["badge", "body"]);
 

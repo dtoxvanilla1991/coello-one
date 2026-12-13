@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import LegalPageContent from "@/components/pages/LegalPageContent";
-import { getNamespaceCopy } from "@/localization/dictionary";
+import { RequestMetadataMarker } from "@/components/common/RequestMetadataMarker";
+import { getLocaleDictionary, getNamespaceCopy } from "@/localization/dictionary";
+import { normalizeLocale } from "@/localization/config";
 import { getRequestLocale } from "@/localization/getRequestLocale";
 
-export function generateMetadata(): Metadata {
-  const { metadata } = getNamespaceCopy(undefined, "legal").privacyNotice;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { metadata } = getNamespaceCopy((await params).locale, "legal").privacyNotice;
   return {
     title: metadata.title,
     description: metadata.description,
@@ -13,6 +19,11 @@ export function generateMetadata(): Metadata {
 
 export default async function PrivacyNoticePage() {
   const locale = await getRequestLocale();
-  const copy = getNamespaceCopy(locale, "legal").privacyNotice;
-  return <LegalPageContent copy={copy} />;
+  const copy = getLocaleDictionary(normalizeLocale(locale)).legal.privacyNotice;
+  return (
+    <>
+      <RequestMetadataMarker />
+      <LegalPageContent copy={copy} />
+    </>
+  );
 }

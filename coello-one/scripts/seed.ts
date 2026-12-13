@@ -1,3 +1,4 @@
+import type { TransactionSQL } from "bun";
 import { db } from "../config/db";
 
 type Gender = "male" | "female" | "unisex";
@@ -250,10 +251,10 @@ const PRODUCT_SEEDS: ProductSeed[] = [
   },
 ];
 
-async function fetchLastInsertId(entity: string): Promise<number> {
-  const rows = (await db`SELECT LAST_INSERT_ID() AS lastInsertId`) as {
-    lastInsertId: number | bigint;
-  }[];
+async function fetchLastInsertId(tx: TransactionSQL, entity: string): Promise<number> {
+  const rows = await tx<
+    { lastInsertId: number | bigint }[]
+  >`SELECT LAST_INSERT_ID() AS lastInsertId`;
   const lastInsertId = rows[0]?.lastInsertId;
   const resolvedId = Number(lastInsertId ?? 0);
 
@@ -264,21 +265,7 @@ async function fetchLastInsertId(entity: string): Promise<number> {
   return resolvedId;
 }
 
-async function truncateTables() {
-  console.log("🧹 Clearing relational tables...");
-  await db`SET FOREIGN_KEY_CHECKS = 0`;
-  await db`TRUNCATE TABLE accessory_kit_items`;
-  await db`TRUNCATE TABLE accessory_strength_levels`;
-  await db`TRUNCATE TABLE accessory_specs`;
-  await db`TRUNCATE TABLE variant_size_guides`;
-  await db`TRUNCATE TABLE variant_colors`;
-  await db`TRUNCATE TABLE product_variants`;
-  await db`TRUNCATE TABLE product_media`;
-  await db`TRUNCATE TABLE products`;
-  await db`SET FOREIGN_KEY_CHECKS = 1`;
-}
-
-async function seedProduct(productSeed: ProductSeed) {
+async function seedProduct(tx: TransactionSQL, productSeed: ProductSeed) {
   const {
     publicId,
     name,
@@ -295,7 +282,7 @@ async function seedProduct(productSeed: ProductSeed) {
     includeInPopularFeed,
   } = productSeed.product;
 
-  await db`
+  await tx`
     INSERT INTO products (
       public_id,
       name,
@@ -327,10 +314,10 @@ async function seedProduct(productSeed: ProductSeed) {
     )
   `;
 
-  const productId = await fetchLastInsertId("product");
+  const productId = await fetchLastInsertId(tx, "product");
 
   for (const media of productSeed.media) {
-    await db`
+    await tx`
       INSERT INTO product_media (product_id, image_url, alt_text, sort_order)
       VALUES (${productId}, ${media.imageUrl}, ${media.altText}, ${media.sortOrder})
     `;
@@ -338,7 +325,7 @@ async function seedProduct(productSeed: ProductSeed) {
 
   if (productSeed.variants) {
     for (const variant of productSeed.variants) {
-      await db`
+      await tx`
         INSERT INTO product_variants (
           product_id,
           variant_gender,
@@ -354,10 +341,10 @@ async function seedProduct(productSeed: ProductSeed) {
         )
       `;
 
-      const variantId = await fetchLastInsertId("product_variant");
+      const variantId = await fetchLastInsertId(tx, "product_variant");
 
       for (const color of variant.colors) {
-        await db`
+        await tx`
           INSERT INTO variant_colors (
             variant_id,
             public_id,
@@ -381,7 +368,7 @@ async function seedProduct(productSeed: ProductSeed) {
       }
 
       for (const row of variant.sizeGuide) {
-        await db`
+        await tx`
           INSERT INTO variant_size_guides (
             variant_id,
             size_key,
@@ -404,7 +391,7 @@ async function seedProduct(productSeed: ProductSeed) {
 
   if (productSeed.accessory) {
     const accessory = productSeed.accessory;
-    await db`
+    await tx`
       INSERT INTO accessory_specs (
         product_id,
         subtitle,
@@ -419,7 +406,7 @@ async function seedProduct(productSeed: ProductSeed) {
     `;
 
     for (const level of accessory.strengthLevels) {
-      await db`
+      await tx`
         INSERT INTO accessory_strength_levels (
           product_id,
           level_key,
@@ -439,31 +426,40 @@ async function seedProduct(productSeed: ProductSeed) {
     }
 
     for (const [index, item] of accessory.kitItems.entries()) {
-      await db`
+      await tx`
         INSERT INTO accessory_kit_items (product_id, description, sort_order)
         VALUES (${productId}, ${item}, ${index})
       `;
     }
   }
-
-  console.log(`✅ Seeded ${name}`);
 }
 
 async function main() {
-  console.log("🌱 Seeding Coello Database...");
-
   try {
-    await truncateTables();
-    for (const seed of PRODUCT_SEEDS) {
-      await seedProduct(seed);
+    if (
+      process.env.NODE_ENV === "production" ||
+      process.env.DB_NAME_DEV !== "coello_test" ||
+      !["127.0.0.1", "localhost"].includes(process.env.DB_HOST_DEV ?? "")
+    ) {
+      throw new Error("Seeding requires the isolated local coello_test database.");
     }
-    console.log("🎉 Seed complete");
-  } catch (error) {
-    console.error("❌ Seeding failed:", error);
-    process.exit(1);
-  }
 
-  process.exit(0);
+    await db.begin(async (tx) => {
+      const rows = await tx<{ count: number | bigint }[]>`SELECT COUNT(*) AS count FROM products`;
+      if (Number(rows[0]?.count) !== 0) {
+        throw new Error("The test catalog is not empty; existing data will not be changed.");
+      }
+      for (const seed of PRODUCT_SEEDS) {
+        await seedProduct(tx, seed);
+      }
+    });
+    console.log("Test catalog seeded.");
+  } catch (error) {
+    console.error("Test catalog seeding failed:", error);
+    process.exitCode = 1;
+  } finally {
+    await db.close();
+  }
 }
 
 main();

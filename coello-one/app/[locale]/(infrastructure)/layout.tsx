@@ -2,7 +2,10 @@ import Footer from "@/components/Footer";
 import HydrationOverlay from "@/components/common/HydrationOverlay";
 import { SkeletonCircle, SkeletonLine } from "@/components/common/BareSkeleton";
 import { Navbar } from "@/components/navbar-components/Navbar";
-import { NavbarSiderComponent } from "@/components/navbar-components/NavbarSider";
+import {
+  NavbarSiderComponent,
+  NavigationBackground,
+} from "@/components/navbar-components/NavbarSider";
 import { Flex, Layout } from "antd";
 
 export default function InfrastructureLayout({
@@ -31,7 +34,7 @@ export default function InfrastructureLayout({
   return (
     <Layout hasSider>
       <NavbarSiderComponent />
-      <Layout>
+      <NavigationBackground>
         <HydrationOverlay overlay={navbarFallback} className="min-h-(--navbar-height,56px)">
           <Navbar />
         </HydrationOverlay>
@@ -39,7 +42,7 @@ export default function InfrastructureLayout({
           {children}
         </Flex>
         <Footer />
-      </Layout>
+      </NavigationBackground>
     </Layout>
   );
 }

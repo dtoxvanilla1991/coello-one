@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ReturnAnItemPage() {
   const locale = await getRequestLocale();
   const copy = getNamespaceCopy(locale, "helpReturns");
-  const withLocalePath = createLocalePath();
+  const withLocalePath = createLocalePath(locale);
 
   return (
     <HelpPageShell

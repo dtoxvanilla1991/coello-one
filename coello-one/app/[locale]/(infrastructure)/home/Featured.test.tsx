@@ -1,25 +1,25 @@
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
+import { LocaleProvider } from "@/localization/LocaleProvider";
+import { getTestTranslations } from "@test-utils/translations";
 import { Featured } from "./Featured";
 
 describe("Featured", () => {
-  it("should render the featured section", () => {
-    render(<Featured />);
-    expect(screen.getByRole("region", { name: /Featured/i })).toBeTruthy();
-  });
+  it.each(["en-GB", "es-ES"] as const)("links to real products in %s", (locale) => {
+    const home = getTestTranslations("home", locale);
+    const cards = getTestTranslations("navigation", locale).sider.tabs.cards;
+    render(
+      <LocaleProvider value={locale}>
+        <Featured />
+      </LocaleProvider>,
+    );
 
-  it("should render the title", () => {
-    render(<Featured />);
-    const heading = screen.getByRole("heading", {
-      level: 4,
-      name: /Featured/i,
-    });
-    expect(heading.textContent).toBe("Featured");
-  });
-
-  it("should render 4 cards", () => {
-    render(<Featured />);
-    const cards = screen.getAllByRole("listitem");
-    expect(cards).toHaveLength(4);
+    expect(screen.getByRole("region", { name: home.featuredTitle })).toBeTruthy();
+    expect(screen.getByRole("link", { name: cards.men.cta }).getAttribute("href")).toBe(
+      `/${locale}/one-sleeve-classic?gender=male&size=M&color=Sea+Blue`,
+    );
+    expect(screen.getByRole("link", { name: cards.accessories.cta }).getAttribute("href")).toBe(
+      `/${locale}/one-sleeve-classic/resistance-bands`,
+    );
   });
 });

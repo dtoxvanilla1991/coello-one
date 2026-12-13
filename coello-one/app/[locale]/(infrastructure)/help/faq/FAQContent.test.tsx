@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "bun:test";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { FAQCategory } from "./types";
 import { trackEventMock } from "@test-utils/trackEventMock";
+import { getTestTranslations } from "@test-utils/translations";
 
 const { default: FAQContent } = await import("./FAQContent");
 
@@ -29,10 +30,11 @@ describe("FAQContent", () => {
   it("unit: filters categories based on the search query", () => {
     render(<FAQContent categories={categoriesFixture} initialQuery="returns" />);
 
-    expect(screen.queryByText(/Shipping and speed queries/i)).toBeNull();
     expect(
-      screen.getByText(/No answers found—try another keyword or reach us via Concierge chat./i),
-    ).toBeTruthy();
+      screen.getByRole("searchbox", { name: getTestTranslations("helpFaq").search.placeholder }),
+    ).toHaveProperty("value", "returns");
+    expect(screen.queryByText(/Shipping and speed queries/i)).toBeNull();
+    expect(screen.getByText(getTestTranslations("helpFaq").search.empty)).toBeTruthy();
   });
 
   it("integration: records a telemetry event when a question is opened", () => {

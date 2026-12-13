@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function InternationalOrdersPage() {
   const locale = await getRequestLocale();
   const copy = getNamespaceCopy(locale, "helpOrdersInternational");
-  const withLocalePath = createLocalePath();
+  const withLocalePath = createLocalePath(locale);
   const contactHref = withLocalePath(routes.helpContactUs);
 
   return (

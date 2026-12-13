@@ -1,10 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Flex } from "antd";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
-  addCartItemAtom,
   cartItemsAtom,
   cartShippingAtom,
   cartSubtotalAtom,
@@ -21,7 +20,7 @@ import { useCurrentLocale } from "@/hooks/useCurrentLocale";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { trackEvent } from "@/utils/trackEvent";
 import { formatPrice } from "./constants";
-import type { ExtraItem, ViewMode } from "./types";
+import type { ViewMode } from "./types";
 import { BagHeader } from "./components/BagHeader";
 import { BagShippingStatusCard } from "./components/BagShippingStatusCard";
 import { BagReservationAlert } from "./components/BagReservationAlert";
@@ -37,7 +36,6 @@ export function BagContent() {
   const total = useAtomValue(cartTotalAtom);
   const updateQuantity = useSetAtom(updateCartItemQuantityAtom);
   const removeItem = useSetAtom(removeCartItemAtom);
-  const addItem = useSetAtom(addCartItemAtom);
   const router = useRouter();
   const locale = useCurrentLocale();
   const withLocalePath = useLocalePath();
@@ -48,6 +46,19 @@ export function BagContent() {
   const itemCount = useMemo(() => items.reduce((count, item) => count + item.quantity, 0), [items]);
 
   const [viewMode, setViewMode] = useState<ViewMode>("bag");
+  const removeButtons = useRef(new Map<string, HTMLElement>());
+  const continueButtonRef = useRef<HTMLButtonElement>(null);
+  const pendingFocus = useRef<{ id: string | null } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!pendingFocus.current) return;
+    const target = pendingFocus.current.id;
+    pendingFocus.current = null;
+    (target
+      ? (removeButtons.current.get(target) ?? continueButtonRef.current)
+      : continueButtonRef.current
+    )?.focus();
+  }, [items]);
 
   const hasItems = items.length > 0;
 
@@ -62,9 +73,11 @@ export function BagContent() {
 
   const shippingCopy = qualifiesForFreeShipping
     ? bagCopy.shippingStatus.qualifiedCopy
-    : formatMessage(bagCopy.shippingStatus.progressCopy, {
-        amount: formatPrice.format(remainingForShipping),
-      });
+    : remainingForShipping < 1
+      ? bagCopy.shippingStatus.nearThresholdCopy
+      : formatMessage(bagCopy.shippingStatus.progressCopy, {
+          amount: formatPrice.format(remainingForShipping),
+        });
 
   const shippingTooltip = qualifiesForFreeShipping
     ? bagCopy.shippingStatus.qualifiedTooltip
@@ -81,8 +94,17 @@ export function BagContent() {
     });
   };
 
-  const handleRemoveItem = (id: string) => {
+  const handleRemoveItem = (id: string, wasFocused: boolean) => {
+    const index = items.findIndex((item) => item.id === id);
+    if (wasFocused && index !== -1) {
+      pendingFocus.current = { id: items[index + 1]?.id ?? items[index - 1]?.id ?? null };
+    }
     removeItem(id);
+  };
+
+  const registerRemoveButton = (id: string, button: HTMLElement | null) => {
+    if (button) removeButtons.current.set(id, button);
+    else removeButtons.current.delete(id);
   };
 
   const handleCheckout = () => {
@@ -116,18 +138,6 @@ export function BagContent() {
     router.push(checkoutRoute);
   };
 
-  const handleAddExtra = (extra: ExtraItem) => {
-    addItem({
-      id: extra.id,
-      name: extra.name,
-      image: extra.image,
-      price: extra.price,
-      color: extra.color,
-      size: extra.size,
-      fit: extra.fit,
-    });
-  };
-
   return (
     <Flex vertical gap={24} className="w-full px-4 pt-8 pb-24 md:px-8">
       <BagHeader viewMode={viewMode} itemCount={itemCount} onViewModeChange={setViewMode} />
@@ -147,7 +157,8 @@ export function BagContent() {
                   items={items}
                   onQuantityChange={handleQuantityChange}
                   onRemove={handleRemoveItem}
-                  onAddExtra={handleAddExtra}
+                  registerRemoveButton={registerRemoveButton}
+                  continueButtonRef={continueButtonRef}
                   onContinueShopping={handleContinueShopping}
                 />
                 <BagSummaryColumn
@@ -159,7 +170,10 @@ export function BagContent() {
               </Flex>
             </>
           ) : (
-            <BagEmptyState onContinueShopping={handleContinueShopping} />
+            <BagEmptyState
+              onContinueShopping={handleContinueShopping}
+              continueButtonRef={continueButtonRef}
+            />
           )}
         </Flex>
       ) : (

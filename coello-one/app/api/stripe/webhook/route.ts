@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   try {
     const rawBody = Buffer.from(await request.arrayBuffer());
     const stripe = getStripeClient();
-    event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+    event = await stripe.webhooks.constructEventAsync(rawBody, signature, webhookSecret);
   } catch (error) {
     if (process.env.NODE_ENV !== "test") {
       console.error("Stripe webhook verification failed", error);

@@ -2,6 +2,8 @@ import "server-only";
 
 import type Stripe from "stripe";
 import { db } from "@config/db";
+import { applyCheckoutInventory } from "@services/checkoutInventory";
+import { upsertCheckoutOrderSnapshot } from "@services/checkoutOrderSnapshot";
 
 type StripeOrderRow = {
   session_id: string;
@@ -11,6 +13,7 @@ type StripeOrderRow = {
   amount_total: number | null;
   customer_email: string | null;
   locale: string | null;
+  payment_failed: number;
   updated_at: Date | null;
   created_at: Date | null;
 };
@@ -32,6 +35,7 @@ export type CheckoutOrderSnapshot = {
   amountTotal: number | null;
   customerEmail: string | null;
   locale: string | null;
+  paymentFailed: boolean;
   updatedAt: string | null;
   createdAt: string | null;
   events: Array<{ type: string; created: number }>;
@@ -48,6 +52,7 @@ function toIso(value: Date | null | undefined): string | null {
   return value.toISOString();
 }
 
+// TEST-WAIVER: MySQL integration tests exercise upsert ordering and locking; mocked SQL cannot.
 export async function persistStripeWebhookEvent(event: Stripe.Event): Promise<void> {
   const stripeEventId = event.id;
   const stripeCreated = event.created;
@@ -60,7 +65,8 @@ export async function persistStripeWebhookEvent(event: Stripe.Event): Promise<vo
 
   const payloadJson = JSON.stringify(event);
 
-  await db`
+  await db.begin(async (tx) => {
+    await tx`
     INSERT INTO stripe_order_events (
       stripe_event_id,
       session_id,
@@ -76,59 +82,27 @@ export async function persistStripeWebhookEvent(event: Stripe.Event): Promise<vo
       ${payloadJson}
     )
     ON DUPLICATE KEY UPDATE
-      event_type = VALUES(event_type),
-      stripe_created = VALUES(stripe_created),
-      payload_json = VALUES(payload_json)
+      stripe_event_id = VALUES(stripe_event_id)
   `;
 
-  if (!sessionId) {
-    return;
-  }
+    const [storedEvent] = await tx<
+      { processedAt: Date | null }[]
+    >`SELECT processed_at AS processedAt FROM stripe_order_events WHERE stripe_event_id = ${stripeEventId} FOR UPDATE`;
+    if (!storedEvent) {
+      throw new Error("Persisted Stripe event was not found.");
+    }
+    if (storedEvent.processedAt !== null) {
+      return;
+    }
 
-  if (!eventType.startsWith("checkout.session.")) {
-    return;
-  }
+    if (sessionId) {
+      const session = event.data.object as Stripe.Checkout.Session;
+      await applyCheckoutInventory(tx, session, event.type, event.livemode);
+      await upsertCheckoutOrderSnapshot(tx, session);
+    }
 
-  const session = event.data.object as Stripe.Checkout.Session;
-
-  const customerEmail = session.customer_details?.email ?? null;
-  const currency = session.currency ?? null;
-  const amountTotal = typeof session.amount_total === "number" ? session.amount_total : null;
-  const status = session.status ?? null;
-  const paymentStatus = session.payment_status ?? null;
-  const locale = session.metadata?.locale ?? null;
-  const metadataJson = JSON.stringify(session.metadata ?? {});
-
-  await db`
-    INSERT INTO stripe_orders (
-      session_id,
-      status,
-      payment_status,
-      currency,
-      amount_total,
-      customer_email,
-      locale,
-      metadata_json
-    )
-    VALUES (
-      ${sessionId},
-      ${status},
-      ${paymentStatus},
-      ${currency},
-      ${amountTotal},
-      ${customerEmail},
-      ${locale},
-      ${metadataJson}
-    )
-    ON DUPLICATE KEY UPDATE
-      status = VALUES(status),
-      payment_status = VALUES(payment_status),
-      currency = VALUES(currency),
-      amount_total = VALUES(amount_total),
-      customer_email = VALUES(customer_email),
-      locale = VALUES(locale),
-      metadata_json = VALUES(metadata_json)
-  `;
+    await tx`UPDATE stripe_order_events SET processed_at = CURRENT_TIMESTAMP WHERE stripe_event_id = ${stripeEventId}`;
+  });
 }
 
 export async function getCheckoutOrderSnapshot(
@@ -143,6 +117,12 @@ export async function getCheckoutOrderSnapshot(
       amount_total,
       customer_email,
       locale,
+      EXISTS (
+        SELECT 1 FROM stripe_order_events
+        WHERE stripe_order_events.session_id = stripe_orders.session_id
+          AND event_type = 'checkout.session.async_payment_failed'
+          AND processed_at IS NOT NULL
+      ) AS payment_failed,
       updated_at,
       created_at
     FROM stripe_orders
@@ -176,6 +156,7 @@ export async function getCheckoutOrderSnapshot(
     amountTotal: orderRow.amount_total,
     customerEmail: orderRow.customer_email,
     locale: orderRow.locale,
+    paymentFailed: Number(orderRow.payment_failed) === 1,
     updatedAt: toIso(orderRow.updated_at),
     createdAt: toIso(orderRow.created_at),
     events: eventRows.map((row) => ({ type: row.event_type, created: row.stripe_created })),

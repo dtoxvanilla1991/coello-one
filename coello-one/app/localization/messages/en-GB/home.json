@@ -1,9 +1,16 @@
 {
+  "featuredTitle": "Featured",
   "mainBanner": {
-    "headline": "NOW YOU TRULY STAND OUT.",
+    "headline": "Built for movement. Made to stand out.",
     "ctaAnalyticsKey": "home.mainBanner.cta",
     "ctaVariant": "primary",
     "ctaLabel": "Shop now"
+  },
+  "salesBlock": {
+    "title": "Free UK delivery on orders over £45",
+    "description": "Standard UK delivery is £5 on orders of £45 or less.",
+    "shopWomen": "Shop women",
+    "shopMen": "Shop men"
   },
   "popularSection": {
     "filters": [

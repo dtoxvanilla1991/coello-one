@@ -12,8 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // TEST-WAIVER: Route shell stitches together static policy content; deeper behavior lives in dedicated forms.
 export default async function ReturnsPolicyPage() {
-  const copy = getNamespaceCopy(await getRequestLocale(), "helpReturns");
-  const withLocalePath = createLocalePath();
+  const locale = await getRequestLocale();
+  const copy = getNamespaceCopy(locale, "helpReturns");
+  const withLocalePath = createLocalePath(locale);
 
   return (
     <HelpPageShell

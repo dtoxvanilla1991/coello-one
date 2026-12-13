@@ -1,13 +1,17 @@
 import "server-only";
 
 import { NextRequest, NextResponse } from "next/server";
-import type Stripe from "stripe";
+import { deliveryAddressSchema } from "@config/deliveryAddress";
+import { checkoutCartSchema, CheckoutCartChangedError } from "@services/checkoutCart";
+import {
+  bindCheckoutAttempt,
+  CheckoutAttemptExpiredError,
+  reserveCheckoutAttempt,
+} from "@services/checkoutAttempt";
 import { getStripeClient } from "@utils/stripe";
 
-const PRODUCT_PRICE_ID = "price_1SjsBbDv2pIVjuXc4Zz0oDOW";
 const DEFAULT_RETURN_HOST = "http://localhost:3000";
-const UK_ALLOWED_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] =
-  ["GB"];
+const checkoutRequestSchema = checkoutCartSchema.extend({ deliveryAddress: deliveryAddressSchema });
 
 function getCookieValue(cookieHeader: string | null, name: string): string | null {
   if (!cookieHeader) return null;
@@ -29,11 +33,32 @@ function resolveLocaleForMetadata(request: NextRequest): string {
   return headerLocale ?? cookieLocale ?? "en-GB";
 }
 
-function resolveReturnUrl(request: NextRequest): string {
-  const origin =
-    request.headers.get("origin") ?? process.env.NEXT_PUBLIC_APP_URL ?? DEFAULT_RETURN_HOST;
-  const normalizedOrigin = origin.endsWith("/") ? origin.slice(0, -1) : origin;
-  return `${normalizedOrigin}/return?session_id={CHECKOUT_SESSION_ID}`;
+function resolveReturnUrl(): string {
+  const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL;
+  if (!configuredOrigin && process.env.NODE_ENV === "production") {
+    throw new Error("NEXT_PUBLIC_APP_URL is required for checkout.");
+  }
+
+  const origin = configuredOrigin ?? DEFAULT_RETURN_HOST;
+  if (!URL.canParse(origin)) {
+    throw new Error("NEXT_PUBLIC_APP_URL must be a valid origin.");
+  }
+  const url = new URL(origin);
+  const isLocalHttp =
+    process.env.NODE_ENV !== "production" &&
+    url.protocol === "http:" &&
+    ["localhost", "127.0.0.1"].includes(url.hostname);
+  if (
+    (url.protocol !== "https:" && !isLocalHttp) ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error("NEXT_PUBLIC_APP_URL must be a secure origin without a path or credentials.");
+  }
+  return `${url.origin}/return?session_id={CHECKOUT_SESSION_ID}`;
 }
 
 export async function POST(request: NextRequest) {
@@ -43,42 +68,126 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Checkout is currently unavailable." }, { status: 503 });
   }
 
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid checkout request." }, { status: 400 });
+  }
+  const parsed = checkoutRequestSchema.safeParse(body);
+  const idempotencyKey = request.headers.get("idempotency-key");
+  if (!parsed.success || !idempotencyKey || !/^[0-9a-f-]{36}$/i.test(idempotencyKey)) {
+    return NextResponse.json({ error: "Invalid checkout request." }, { status: 400 });
+  }
+
   try {
     const locale = resolveLocaleForMetadata(request);
-    const stripe = getStripeClient();
-    const session = await stripe.checkout.sessions.create({
-      ui_mode: "embedded",
+    const returnUrl = resolveReturnUrl();
+    const attemptId = idempotencyKey.toLowerCase();
+    const reservation = await reserveCheckoutAttempt(attemptId, parsed.data, (cart) => ({
+      ui_mode: "embedded_page",
       mode: "payment",
+      allowed_payment_method_types: ["card"],
+      wallet_options: { link: { display: "never" } },
+      currency: "gbp",
+      adaptive_pricing: { enabled: false },
+      automatic_tax: { enabled: false },
       metadata: {
         locale,
-        cartItemCount: "1",
-        cartSku_0: "one-sleeve-classic",
-        cartQty_0: "1",
-      },
-      automatic_tax: { enabled: true },
-      phone_number_collection: { enabled: true },
-      shipping_address_collection: {
-        allowed_countries: UK_ALLOWED_COUNTRIES,
+        checkoutAttemptId: attemptId,
+        cartItemCount: String(cart.items.reduce((count, item) => count + item.quantity, 0)),
+        deliveryAddressVersion: "coello-v1",
       },
       shipping_options: [
         {
           shipping_rate_data: {
             type: "fixed_amount",
             display_name: "Standard Shipping",
-            fixed_amount: { amount: 500, currency: "gbp" },
+            fixed_amount: { amount: cart.shipping, currency: "gbp" },
           },
         },
       ],
-      line_items: [{ price: PRODUCT_PRICE_ID, quantity: 1 }],
-      return_url: resolveReturnUrl(request),
-    });
+      line_items: cart.items.map((item) => ({
+        price_data: {
+          currency: "gbp",
+          unit_amount: item.unitAmount,
+          product_data: {
+            name: item.name,
+            ...(item.description ? { description: item.description } : {}),
+            metadata: { inventory_item_id: String(item.inventoryId) },
+          },
+        },
+        quantity: item.quantity,
+      })),
+      return_url: returnUrl,
+    }));
+    const stripe = getStripeClient();
+    if (
+      !reservation.sessionId &&
+      (!Number.isSafeInteger(reservation.ageSeconds) ||
+        reservation.ageSeconds < 0 ||
+        reservation.ageSeconds >= 23 * 60 * 60)
+    ) {
+      throw new Error("Unbound checkout attempt is too old for an automatic Stripe retry.");
+    }
+    let sessionId = reservation.sessionId;
+    if (!sessionId) {
+      const created = await stripe.checkout.sessions.create(reservation.params, {
+        idempotencyKey: attemptId,
+      });
+      if (
+        !created.id ||
+        created.livemode !== false ||
+        created.metadata?.checkoutAttemptId !== attemptId ||
+        created.metadata.deliveryAddressVersion !== "coello-v1"
+      ) {
+        throw new Error("Created Stripe session does not match the test checkout attempt.");
+      }
+      sessionId = created.id;
+      await bindCheckoutAttempt(attemptId, sessionId);
+    }
+
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    if (
+      session.id !== sessionId ||
+      session.livemode !== false ||
+      session.metadata?.checkoutAttemptId !== attemptId ||
+      session.metadata.deliveryAddressVersion !== "coello-v1" ||
+      session.shipping_address_collection != null
+    ) {
+      throw new Error("Stripe session does not match the test checkout attempt.");
+    }
+    if (
+      reservation.state === "paid" &&
+      (session.status !== "complete" || session.payment_status !== "paid")
+    ) {
+      throw new Error("Paid checkout attempt does not match the current Stripe session.");
+    }
+    if (session.status === "complete") {
+      return NextResponse.json({ completedSessionId: session.id });
+    }
+    if (session.status !== "open") {
+      throw new CheckoutCartChangedError("Checkout session is no longer open.");
+    }
 
     if (!session.client_secret) {
       throw new Error("Embedded checkout session is missing a client secret");
     }
 
-    return NextResponse.json({ clientSecret: session.client_secret });
+    return NextResponse.json({ clientSecret: session.client_secret, sessionId: session.id });
   } catch (error) {
+    if (error instanceof CheckoutAttemptExpiredError) {
+      return NextResponse.json(
+        { error: "The checkout session has expired.", code: "attempt_expired" },
+        { status: 409 },
+      );
+    }
+    if (error instanceof CheckoutCartChangedError) {
+      return NextResponse.json(
+        { error: "The bag has changed. Please review it again." },
+        { status: 409 },
+      );
+    }
     if (process.env.NODE_ENV !== "test") {
       console.error("Stripe checkout session creation failed", error);
     }

@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { RequestMetadataMarker } from "@/components/common/RequestMetadataMarker";
 import AboutUsContent from "@/components/pages/AboutUsContent";
 import { getNamespaceCopy } from "@/localization/dictionary";
 import { getRequestLocale } from "@/localization/getRequestLocale";
 import { createLocalePath } from "@/utils/createLocalePath";
 
-export function generateMetadata(): Metadata {
-  const { metadata } = getNamespaceCopy(undefined, "pages").about;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { metadata } = getNamespaceCopy((await params).locale, "pages").about;
   return {
     title: metadata.title,
     description: metadata.description,
@@ -16,7 +21,12 @@ export function generateMetadata(): Metadata {
 export default async function AboutUsPage() {
   const locale = await getRequestLocale();
   const pageCopy = getNamespaceCopy(locale, "pages").about;
-  const withLocalePath = createLocalePath();
+  const withLocalePath = createLocalePath(locale);
 
-  return <AboutUsContent copy={pageCopy} ctaHref={withLocalePath(pageCopy.cta.href)} />;
+  return (
+    <>
+      <RequestMetadataMarker />
+      <AboutUsContent copy={pageCopy} ctaHref={withLocalePath(pageCopy.cta.href)} />
+    </>
+  );
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `checkout_attempts` MODIFY COLUMN `state` enum('held','paid','released') NOT NULL DEFAULT 'held';

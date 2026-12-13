@@ -14,36 +14,22 @@
   },
   "sider": {
     "ariaLabel": "Navigation Sidebar",
+    "title": "Menu",
+    "closeMenu": "Close navigation menu",
     "helperPrompt": "How can we help you today?",
     "tabs": {
-      "viewCta": "View",
       "cards": {
         "women": {
-          "passion": {
-            "imageAlt": "Female athlete wearing Passion model"
-          },
-          "power": {
-            "imageAlt": "Female athlete wearing Power model"
-          },
-          "fire": {
-            "imageAlt": "Female athlete wearing Fire model"
-          }
+          "imageAlt": "One Sleeve Classic in Mild Red",
+          "cta": "Shop women's One Sleeve Classic"
         },
         "men": {
-          "fire": {
-            "imageAlt": "Male athlete wearing Fire model"
-          },
-          "passion": {
-            "imageAlt": "Male athlete wearing Passion model"
-          },
-          "power": {
-            "imageAlt": "Male athlete wearing Power model"
-          }
+          "imageAlt": "One Sleeve Classic in Sea Blue",
+          "cta": "Shop men's One Sleeve Classic"
         },
         "accessories": {
-          "bands": {
-            "imageAlt": "Coello resistance bands"
-          }
+          "imageAlt": "Coello resistance bands",
+          "cta": "Shop resistance bands"
         }
       },
       "labels": {
@@ -57,9 +43,7 @@
         "products": {
           "title": "Products",
           "items": {
-            "passionModel": "Passion model",
-            "powerModel": "Power model",
-            "fireModel": "Fire model"
+            "classic": "One Sleeve Classic"
           }
         },
         "accessories": {

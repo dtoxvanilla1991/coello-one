@@ -10,7 +10,7 @@ describe("localization dictionary", () => {
 
   it("returns English home copy when locale is omitted", () => {
     const copy = getNamespaceCopy(undefined, "home");
-    expect(copy.mainBanner.headline).toBe("NOW YOU TRULY STAND OUT.");
+    expect(copy.mainBanner.headline).toBe("Built for movement. Made to stand out.");
   });
 
   it("returns Spanish checkout copy when requested", () => {

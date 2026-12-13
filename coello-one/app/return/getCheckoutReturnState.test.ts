@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-const { getCheckoutReturnState } = await import("./getCheckoutReturnState");
+const { getCheckoutReturnState, getOrderDisplayState } = await import("./getCheckoutReturnState");
 
 describe("getCheckoutReturnState", () => {
   it("flags paid sessions as success", () => {
@@ -19,6 +19,20 @@ describe("getCheckoutReturnState", () => {
     } as never);
 
     expect(state).toBe("processing");
+  });
+
+  describe("getOrderDisplayState", () => {
+    it("reports an asynchronous failure but prioritizes confirmed payment", () => {
+      expect(
+        getOrderDisplayState({ status: "complete", paymentStatus: "unpaid", paymentFailed: true }),
+      ).toBe("failed");
+      expect(
+        getOrderDisplayState({ status: "complete", paymentStatus: "paid", paymentFailed: true }),
+      ).toBe("success");
+      expect(
+        getOrderDisplayState({ status: "complete", paymentStatus: "unpaid", paymentFailed: false }),
+      ).toBe("processing");
+    });
   });
 
   it("marks open sessions as open", () => {

@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, it, expect } from "bun:test";
+import { beforeEach, describe, it, expect, vi } from "bun:test";
 import { resetNavigationMocks, setNavigationState } from "@test-utils/navigation";
 import OneSleeveClassic from "./OneSleeveClassic";
 
@@ -13,8 +13,13 @@ describe("OneSleeveClassicPage", () => {
   });
 
   it("renders the OneSleeveClassic component", () => {
-    render(<OneSleeveClassic />);
-    expect(screen.getByText(/One Sleeve Classic/i)).toBeTruthy();
-    expect(screen.getByText("£45.00")).toBeTruthy();
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockReturnValue(new Promise(() => {}));
+    try {
+      render(<OneSleeveClassic />);
+      expect(screen.getByText(/One Sleeve Classic/i)).toBeTruthy();
+      expect(screen.getByText("£45.00")).toBeTruthy();
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });

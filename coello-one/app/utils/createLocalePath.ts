@@ -1,9 +1,5 @@
-export function createLocalePath() {
-  return (path: string) => {
-    if (!path) {
-      return "/";
-    }
+import { addLocaleToPathname, type SupportedLocale } from "@config/i18n";
 
-    return path.startsWith("/") ? path : `/${path}`;
-  };
+export function createLocalePath(locale: SupportedLocale) {
+  return (path: string) => addLocaleToPathname(locale, path);
 }

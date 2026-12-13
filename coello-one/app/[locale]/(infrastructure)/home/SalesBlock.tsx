@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { useRouter } from "next/navigation";
 import { Typography, Button, Space, Flex } from "antd";
 import { useLocalePath } from "@/hooks/useLocalePath";
+import { useTranslations } from "@/localization/useTranslations";
 import { trackEvent } from "@/utils/trackEvent";
 
 const { Title, Text } = Typography;
@@ -10,6 +11,7 @@ const { Title, Text } = Typography;
 const SalesBlock: FC = () => {
   const router = useRouter();
   const localePath = useLocalePath();
+  const copy = useTranslations("home").salesBlock;
 
   const handleWomenClick = () => {
     trackEvent("sales_block_cta_click", { audience: "women" });
@@ -41,11 +43,9 @@ const SalesBlock: FC = () => {
       aria-labelledby="sales-block-title"
     >
       <Title className="text-white!" level={3} id="sales-block-title">
-        GET AN EXTRA 10% OFF WHEN BAGGING 2+ ITEMS
+        {copy.title}
       </Title>
-      <Text className="mb-5 text-base text-white!">
-        Drop code extra10 and thank us with a tagged photo in the gym
-      </Text>
+      <Text className="mb-5 text-base text-white!">{copy.description}</Text>
       <Space orientation="vertical" className="w-1/2">
         <Button
           className="w-full uppercase hover:bg-white! hover:text-black!"
@@ -53,7 +53,7 @@ const SalesBlock: FC = () => {
           data-analytics-id="sales-block-shop-women"
           onClick={handleWomenClick}
         >
-          Shop women
+          {copy.shopWomen}
         </Button>
         <Button
           className="w-full uppercase hover:bg-white! hover:text-black!"
@@ -61,7 +61,7 @@ const SalesBlock: FC = () => {
           data-analytics-id="sales-block-shop-men"
           onClick={handleMenClick}
         >
-          Shop men
+          {copy.shopMen}
         </Button>
       </Space>
     </Flex>

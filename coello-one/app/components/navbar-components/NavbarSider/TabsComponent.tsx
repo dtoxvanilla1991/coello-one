@@ -4,47 +4,47 @@ import type { TabsProps } from "antd";
 import { Tabs } from "antd";
 import TabsContent from "./TabsContent";
 import { useTranslations } from "@/localization/useTranslations";
+import { useLocalePath } from "@/hooks/useLocalePath";
 
 export type DataItem = {
-  image: string;
+  image: string | null;
   imageAlt: string;
   ctaLabel: string;
+  href: string;
 };
 
 const TAB_MEDIA = {
-  women: [
-    { key: "passion", image: "/athletes/horizontal/main-secondary-h-1.jpg" },
-    { key: "power", image: "/athletes/horizontal/main-secondary-h-2.jpg" },
-    { key: "fire", image: "/athletes/horizontal/main-secondary-h-3.jpg" },
-  ],
-  men: [
-    { key: "fire", image: "/athletes/horizontal/main-secondary-h-4.jpg" },
-    { key: "passion", image: "/athletes/horizontal/main-secondary-h-5.jpg" },
-    { key: "power", image: "/athletes/horizontal/main-secondary-h-6.jpg" },
-  ],
-  accessories: [{ key: "bands", image: "/accessories/resistance-bands.png" }],
+  women: {
+    image: null,
+    href: "/one-sleeve-classic?gender=female&size=M&color=Mild+Red",
+  },
+  men: {
+    image: "/athletes/vertical/coello_one_classic_blue_front.png",
+    href: "/one-sleeve-classic?gender=male&size=M&color=Sea+Blue",
+  },
+  accessories: {
+    image: "/accessories/resistance-bands.png",
+    href: "/one-sleeve-classic/resistance-bands",
+  },
 } as const;
 
 const TAB_KEYS = Object.keys(TAB_MEDIA) as Array<keyof typeof TAB_MEDIA>;
 
-const onChange = (key: string) => {
-  if (process.env.NODE_ENV !== "production") {
-    console.log(key);
-  }
-};
-
 export const TabsComponent: React.FC = () => {
   const navigationCopy = useTranslations("navigation");
   const tabsCopy = navigationCopy.sider.tabs;
-  const fallbackCta = tabsCopy.viewCta ?? "View";
+  const withLocalePath = useLocalePath();
 
   const items: TabsProps["items"] = TAB_KEYS.map((tabKey, index) => {
-    const cardCopy = tabsCopy.cards?.[tabKey] as Record<string, { imageAlt: string }> | undefined;
-    const cards: DataItem[] = TAB_MEDIA[tabKey].map((card) => ({
-      image: card.image,
-      imageAlt: cardCopy?.[card.key]?.imageAlt ?? card.key,
-      ctaLabel: fallbackCta,
-    }));
+    const card = TAB_MEDIA[tabKey];
+    const cards: DataItem[] = [
+      {
+        image: card.image,
+        imageAlt: tabsCopy.cards[tabKey].imageAlt,
+        ctaLabel: tabsCopy.cards[tabKey].cta,
+        href: withLocalePath(card.href),
+      },
+    ];
 
     return {
       key: String(index + 1),
@@ -53,5 +53,5 @@ export const TabsComponent: React.FC = () => {
     };
   });
 
-  return <Tabs defaultActiveKey="1" items={items} onChange={onChange} centered />;
+  return <Tabs defaultActiveKey="1" items={items} centered tabBarGutter={12} />;
 };

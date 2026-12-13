@@ -6,120 +6,61 @@
     },
     "hero": {
       "title": "Terms & Conditions",
-      "subtitle": "Ground rules for buying Coello One gear online or through our retail partners, crafted with Laura and reviewed by our Athlete Council.",
-      "updated": "Effective 24 November 2025",
+      "subtitle": "Information about purchasing from Coello One.",
+      "updated": "Terms of sale",
       "summary": [
-        "Benchmarked against Gymshark, Adidas, and Nike standards so expectations stay familiar across the industry.",
-        "Explains how we confirm orders, process payments, and dispatch from our EU fulfillment hubs.",
-        "Details the remedies, warranty windows, and escalation paths available to every athlete."
+        "Our UK delivery, payment and returns information.",
+        "Your statutory consumer rights are not affected."
       ]
     },
     "sections": [
       {
         "id": "orders",
-        "title": "Ordering & eligibility",
+        "title": "About us and orders",
         "paragraphs": [
-          "You may place orders via coello.one, the Coello app, or sanctioned pop-ups. By ordering, you confirm that all account details are accurate and that you are purchasing for personal use, not bulk resale.",
-          "We reserve the right to refuse or limit quantities where fraud, abuse, or supply constraints are suspected. Any changes to your order (address, size, quantity) must be submitted within 2 hours via concierge support."
+          "Coello One is operated by Yuri Avdijevski as a sole trader. Business address: 5 Sunrise Ave, Hornchurch, RM124YS. Contact: support@coelloone.com.",
+          "Please provide accurate order and delivery details. Contact us as soon as possible if you need to change or cancel an order."
         ],
-        "listTitle": "Ordering checklist",
-        "listItems": [
-          {
-            "title": "Age & residency",
-            "description": "You must be 16+ and legally able to enter a binding contract in your territory."
-          },
-          {
-            "title": "Account identity",
-            "description": "One verified account per athlete; duplicate accounts may be merged to protect launch fairness."
-          },
-          {
-            "title": "Communication",
-            "description": "Keep an active email and SMS number on file so we can deliver confirmations and delivery alerts."
-          }
-        ]
+        "listItems": []
       },
       {
         "id": "pricing",
-        "title": "Pricing, payment & currency",
+        "title": "Prices and payment",
         "paragraphs": [
-          "Prices are listed in GBP, EUR, or USD depending on your locale and already include applicable VAT or sales tax unless stated otherwise.",
-          "We capture payment once your items leave our warehouse. Pre-authorizations may appear on your statement to validate the card or wallet you used."
+          "Prices are in pounds sterling. Delivery charges are shown separately before payment.",
+          "Available payment methods will be shown at checkout."
         ],
-        "listTitle": "Accepted tenders",
-        "listItems": [
-          {
-            "title": "Cards & wallets",
-            "description": "Visa, Mastercard, Amex, Apple Pay, Google Pay, and Klarna (where available)."
-          },
-          {
-            "title": "Currency lock",
-            "description": "The currency shown at checkout is the amount billed; your bank may add conversion fees."
-          },
-          {
-            "title": "Fraud monitoring",
-            "description": "We partner with global risk tools that mirror Adidas/Nike safeguards; mismatched info can trigger manual review."
-          }
-        ]
+        "listItems": []
       },
       {
         "id": "shipping",
-        "title": "Shipping & delivery",
+        "title": "Delivery",
         "paragraphs": [
-          "Orders ship from Barcelona or Porto within 1–2 business days. High-demand launches may extend processing to 5 days, in which case we will email an updated timeline.",
-          "Transit estimates are provided at checkout. Customs clearance, weather, or carrier disruptions are outside our control but we will advocate for you with the carrier."
+          "We deliver to England, Scotland, Wales and Northern Ireland, not the Channel Islands, the Isle of Man or outside the UK.",
+          "Standard delivery costs £5 and is free when the order subtotal is over £45. We aim to dispatch within two working days, excluding weekends and UK bank holidays."
         ],
-        "listTitle": "Fulfillment promises",
-        "listItems": [
-          {
-            "title": "Tracking",
-            "description": "Every shipment receives a tracking link once the label prints."
-          },
-          {
-            "title": "Signature",
-            "description": "Orders over £300/€300 require signature or ID verification to mirror premium-brand loss prevention."
-          },
-          {
-            "title": "Split shipments",
-            "description": "We may split orders to keep timelines tight; you are only charged once shipping completes."
-          }
-        ]
+        "listItems": []
       },
       {
         "id": "returns",
-        "title": "Returns, exchanges & warranties",
+        "title": "Cancellation and returns",
         "paragraphs": [
-          "You have 30 days from delivery to initiate a return or size exchange, provided garments remain unwashed with hygiene seals intact.",
-          "Manufacturing defects reported within 24 months receive free repair or replacement, aligning with the durability guarantees used by leading sportswear houses."
+          "For most online orders, tell us you want to cancel within 14 days of receiving your order and return the goods within 14 days of telling us.",
+          "For a change-of-mind return, you pay the return postage. When you cancel the whole order, we refund the standard outbound delivery charge. Your refund may be reduced if handling beyond what is necessary to inspect the goods reduces their value.",
+          "We issue refunds within 14 days of receiving the returned goods or, if earlier, evidence that you sent them back. Contact us about faulty or incorrect items; your statutory rights are not affected."
         ],
-        "listTitle": "What to expect",
-        "listItems": [
-          {
-            "title": "Return shipping",
-            "description": "Complimentary within the EU/UK; international athletes receive a prepaid label deducted from the refund."
-          },
-          {
-            "title": "Refund timing",
-            "description": "Funds return within 5–10 business days after our quality inspection clears."
-          },
-          {
-            "title": "Residency limits",
-            "description": "We cannot reimburse duties or taxes; consult your customs office for local recovery options."
-          }
-        ]
+        "listItems": []
       },
       {
         "id": "liability",
-        "title": "Liability & governing law",
-        "paragraphs": [
-          "Coello One is not liable for indirect or consequential damages beyond the value of the product purchased, except where consumer law in your market provides additional mandatory rights.",
-          "Events beyond our reasonable control (force majeure) may delay performance; we will resume obligations immediately after such events.",
-          "These terms are governed by the laws of Spain, and disputes may be brought before the courts of Barcelona or your local consumer court where required."
-        ]
+        "title": "Your rights",
+        "paragraphs": ["Nothing in these terms removes or limits your statutory consumer rights."],
+        "listItems": []
       }
     ],
     "contact": {
-      "title": "Need contract support?",
-      "description": "Reach our concierge inbox for priority handling of any contractual questions.",
+      "title": "Questions?",
+      "description": "Contact us about your order or these terms.",
       "channels": [
         {
           "label": "Email",
@@ -132,96 +73,37 @@
   "cookiePolicy": {
     "metadata": {
       "title": "Cookie Policy",
-      "description": "How Coello One uses cookies and similar technologies."
+      "description": "Information about cookies on Coello One."
     },
     "hero": {
       "title": "Cookie Policy",
-      "subtitle": "Built with the same transparency benchmarks used by top global sports brands, adapted for Tailwind-powered Coello experiences.",
-      "updated": "Effective 24 November 2025",
-      "summary": [
-        "Explains the cookies and pixels we rely on.",
-        "Details how you can control preferences from any device.",
-        "Clarifies when third-party ad tech is involved and how we vet it."
-      ]
+      "subtitle": "How this site uses cookies and how to manage them.",
+      "updated": "Policy under review",
+      "summary": ["Our cookie inventory and consent arrangements are being reviewed."]
     },
     "sections": [
       {
         "id": "overview",
-        "title": "What are cookies?",
+        "title": "Cookies on this site",
         "paragraphs": [
-          "Cookies are small files stored on your device to remember settings, keep sessions secure, and tailor content.",
-          "We also use equivalent technologies such as local storage, SDK events, and server-side tracking where it improves performance."
-        ]
-      },
-      {
-        "id": "types",
-        "title": "Types of cookies we use",
-        "paragraphs": [
-          "We categorize cookies similarly to Gymshark, Adidas, and Nike to keep consent dialogs familiar."
+          "Cookies are small files saved by your browser. This site uses NEXT_LOCALE to remember your language selection for up to one year.",
+          "During checkout, this site uses browser session storage for an attempt identifier, a Stripe session identifier and the selected items, to help prevent duplicate checkout attempts. It does not store your delivery address or payment details there. The record is removed after a confirmed payment or an expired checkout is retried, or when the browser ends the tab session.",
+          "The checkout is provided by Stripe, which may use its own cookies and similar technologies. We are reviewing all technologies used by the site and its providers."
         ],
-        "listTitle": "Categories",
-        "listItems": [
-          {
-            "title": "Essential",
-            "description": "Required for checkout, authentication, and load balancing."
-          },
-          {
-            "title": "Performance",
-            "description": "Help us measure traffic, debug issues, and benchmark component speed."
-          },
-          {
-            "title": "Functional",
-            "description": "Store locale, bag contents, and accessibility preferences."
-          },
-          {
-            "title": "Marketing",
-            "description": "Support opt-in campaigns, creator collaborations, or retargeting."
-          }
-        ]
+        "listItems": []
       },
       {
         "id": "controls",
-        "title": "Managing preferences",
+        "title": "Managing cookies",
         "paragraphs": [
-          "You can adjust cookie settings through our banner, your browser, or system-level controls. Revoking consent disables non-essential cookies while keeping the site usable.",
-          "Within the EU/UK we honor Global Privacy Control signals and IAB TCF strings where supported."
+          "You can view, block or delete cookies in your browser settings. Blocking cookies may affect how the site works."
         ],
-        "listTitle": "Control options",
-        "listItems": [
-          {
-            "title": "Banner",
-            "description": "Use the \"Manage preferences\" link to toggle categories at any time."
-          },
-          {
-            "title": "Browser",
-            "description": "Clear caches/cookies or use private browsing to reset identifiers."
-          },
-          {
-            "title": "Device",
-            "description": "Limit ad tracking in iOS/Android settings; we respect those choices."
-          }
-        ]
-      },
-      {
-        "id": "ad-tech",
-        "title": "Advertising & analytics",
-        "paragraphs": [
-          "We currently partner with PostHog, Google Analytics 4 (consent mode), and Meta Pixels for opted-in campaigns.",
-          "Each partner contractually agrees to process data only on our behalf and provide regional opt-outs."
-        ]
-      },
-      {
-        "id": "updates",
-        "title": "Policy updates",
-        "paragraphs": [
-          "We review this policy quarterly or whenever we add a new vendor. Material changes trigger an on-site banner and email notice.",
-          "Continuing to use the site after updates signals acceptance of the revised policy."
-        ]
+        "listItems": []
       }
     ],
     "contact": {
-      "title": "Cookie or consent questions",
-      "description": "Our privacy desk can help you tailor analytics without losing essential functionality.",
+      "title": "Cookie questions",
+      "description": "Contact us if you have a question about cookies.",
       "channels": [
         {
           "label": "Email",
@@ -234,127 +116,45 @@
   "privacyNotice": {
     "metadata": {
       "title": "Privacy Notice",
-      "description": "How we collect, use, and protect your personal data."
+      "description": "Information about personal data and Coello One."
     },
     "hero": {
       "title": "Privacy Notice",
-      "subtitle": "We follow the privacy playbooks used by Gymshark, Adidas, and Nike and adapt them to Coello's boutique scale.",
-      "updated": "Effective 24 November 2025",
-      "summary": [
-        "Explains the data we collect when you browse, shop, or collaborate with Coello.",
-        "Describes the legal bases we rely on and the partners who help us operate.",
-        "Lists the rights you can exercise at any time, in any market we serve."
-      ]
+      "subtitle": "Information about your personal data and how to contact us.",
+      "updated": "Notice under review",
+      "summary": ["Our full privacy notice is being reviewed before sales begin."]
     },
     "sections": [
       {
-        "id": "data-collected",
-        "title": "Data we collect",
+        "id": "controller",
+        "title": "Who we are",
         "paragraphs": [
-          "We collect only what we need to serve athletes responsibly. Data sources mirror leading sportswear brands but on a reduced scale.",
-          "Providing certain data is optional, yet declining may limit specific experiences (for example, residency labs or tailored fit advice)."
+          "Coello One is operated by Yuri Avdijevski as a sole trader. Our business address is 5 Sunrise Ave, Hornchurch, RM124YS. Contact us at support@coelloone.com."
         ],
-        "listTitle": "Categories",
-        "listItems": [
-          {
-            "title": "Account data",
-            "description": "Name, email, password hashes, locale, marketing preferences."
-          },
-          {
-            "title": "Order data",
-            "description": "Shipping addresses, billing tokens, VAT IDs, fulfillment history."
-          },
-          {
-            "title": "Engagement data",
-            "description": "Device identifiers, cookie IDs, session analytics, and creative submissions."
-          },
-          {
-            "title": "Support data",
-            "description": "Concierge transcripts, repair photos, athlete council applications."
-          }
-        ]
+        "listItems": []
       },
       {
-        "id": "usage",
-        "title": "How we use data",
+        "id": "data",
+        "title": "Information and services",
         "paragraphs": [
-          "We process your information to fulfill orders, personalize storytelling, secure our platforms, and comply with legal duties.",
-          "Automated decision-making is limited to fraud screening and personalization segments; humans can review any outcome on request."
+          "If you email us, we receive the information you include in your message. We collect the delivery address you enter before payment. Stripe provides the payment experience and processes information entered there. Our order records can include your delivery address, email address, payment status and order details.",
+          "We are reviewing the full list of providers, purposes, legal bases, retention periods and any international transfers before publishing a complete notice."
         ],
-        "listTitle": "Core purposes",
-        "listItems": [
-          {
-            "title": "Commerce",
-            "description": "Process payments, shipping, returns, and warranty cases."
-          },
-          {
-            "title": "Experience",
-            "description": "Localize content, remember preferences, and measure campaign performance."
-          },
-          {
-            "title": "Safety",
-            "description": "Detect abuse, protect intellectual property, and maintain service reliability."
-          }
-        ]
-      },
-      {
-        "id": "sharing",
-        "title": "Sharing & transfers",
-        "paragraphs": [
-          "We do not sell your data. We share limited information with payment providers, logistics partners, analytics platforms, and legal advisors under contracts that mirror Adidas/Nike safeguards.",
-          "Data may move outside the EEA/UK; when it does, we rely on Standard Contractual Clauses or adequacy decisions."
-        ],
-        "listTitle": "Key partners",
-        "listItems": [
-          {
-            "title": "Payments",
-            "description": "Stripe, Adyen, or Klarna store sensitive card data on our behalf."
-          },
-          {
-            "title": "Fulfillment",
-            "description": "DHL, UPS, and Correos receive delivery details only."
-          },
-          {
-            "title": "Analytics",
-            "description": "Privacy-respecting platforms (PostHog, Segment) help us improve the product."
-          }
-        ]
+        "listItems": []
       },
       {
         "id": "rights",
         "title": "Your rights",
         "paragraphs": [
-          "Depending on your residency, you may access, correct, delete, restrict, or port your data. We respond within 30 days, faster when feasible.",
-          "You can opt out of marketing at any time, withdraw consent for optional processing, or lodge a complaint with your local authority."
+          "Depending on the circumstances, you may have rights to access, correct, erase, restrict or obtain a copy of your personal data, to object to processing, or to withdraw consent. Contact us to make a request.",
+          "You can also complain to the UK Information Commissioner's Office (ICO)."
         ],
-        "listTitle": "How to act",
-        "listItems": [
-          {
-            "title": "Self-service",
-            "description": "Update preferences inside your account dashboard."
-          },
-          {
-            "title": "Concierge",
-            "description": "Email us to action complex requests; we will verify identity before proceeding."
-          },
-          {
-            "title": "Supervisory body",
-            "description": "Contact the Spanish Data Protection Agency (AEPD) or your local regulator."
-          }
-        ]
-      },
-      {
-        "id": "security",
-        "title": "Security & retention",
-        "paragraphs": [
-          "Data is encrypted in transit and at rest. Access is limited to trained team members and approved vendors.",
-          "We retain account and order data for seven years to meet tax requirements, then anonymize or delete. Support media is purged after 24 months unless a repair case stays open."
-        ]
+        "listItems": []
       }
     ],
     "contact": {
       "title": "Privacy questions",
-      "description": "Reach our Data Protection desk for anything from subject access requests to partnership due diligence.",
+      "description": "Contact us about your personal data.",
       "channels": [
         {
           "label": "Email",
@@ -367,78 +167,38 @@
   "termsOfUse": {
     "metadata": {
       "title": "Terms of Use",
-      "description": "Rules for using the Coello One digital platforms."
+      "description": "Information about using the Coello One website."
     },
     "hero": {
       "title": "Terms of Use",
-      "subtitle": "These terms align with digital conduct standards from Nike, Adidas, and Gymshark while reflecting Coello's creative community.",
-      "updated": "Effective 24 November 2025",
+      "subtitle": "Guidance for using the Coello One website.",
+      "updated": "Terms under review",
       "summary": [
-        "Covers eligibility, account security, and responsible browsing.",
-        "Defines how community submissions, reviews, and collaborations are handled.",
-        "Clarifies intellectual property ownership and service disclaimers."
+        "These website terms are being reviewed.",
+        "The terms of sale apply separately to purchases."
       ]
     },
     "sections": [
       {
-        "id": "access",
-        "title": "Access & accounts",
+        "id": "use",
+        "title": "Using the site",
         "paragraphs": [
-          "You may browse freely, but certain features require an account. Keep credentials confidential and notify us immediately of unauthorized use.",
-          "We may suspend or terminate accounts that violate these terms, harm other athletes, or compromise security."
-        ]
-      },
-      {
-        "id": "acceptable-use",
-        "title": "Acceptable use",
-        "paragraphs": [
-          "You agree not to misuse the site, interfere with infrastructure, mine data, or upload malicious code.",
-          "We enforce a zero-tolerance policy for hate speech, harassment, or imagery that conflicts with our athlete-safe ethos."
+          "Please use the website lawfully and do not interfere with its security or operation."
         ],
-        "listTitle": "Prohibited behavior",
-        "listItems": [
-          {
-            "title": "Automation abuse",
-            "description": "Bots that scrape, resell, or bypass launch queues."
-          },
-          {
-            "title": "Security probing",
-            "description": "Reverse engineering, vulnerability scanning, or credential stuffing."
-          },
-          {
-            "title": "Community harm",
-            "description": "Posting defamatory, discriminatory, or infringing content."
-          }
-        ]
+        "listItems": []
       },
       {
-        "id": "ugc",
-        "title": "Community contributions",
+        "id": "content",
+        "title": "Website content",
         "paragraphs": [
-          "By submitting stories, reviews, or artwork, you grant Coello a non-exclusive, worldwide, royalty-free license to use that content for marketing, product development, and community programming.",
-          "You represent that you own or control the rights to anything you submit and that it does not infringe third-party rights."
-        ]
-      },
-      {
-        "id": "ip",
-        "title": "Intellectual property",
-        "paragraphs": [
-          "All trademarks, graphics, copy, and code on this site belong to Coello One or its licensors. Inspired-by references to other brands do not imply affiliation.",
-          "You may not reuse, modify, or distribute site assets without written permission."
-        ]
-      },
-      {
-        "id": "service",
-        "title": "Service updates & disclaimers",
-        "paragraphs": [
-          "We may modify or discontinue features without notice to keep pace with creative experiments or compliance updates.",
-          "The site is provided \"as is\" to the fullest extent permitted by law; we disclaim implied warranties except where consumer statutes forbid such disclaimers."
-        ]
+          "Text, images and other content may be protected by intellectual property rights. Contact us if you would like to use them."
+        ],
+        "listItems": []
       }
     ],
     "contact": {
-      "title": "Questions about usage?",
-      "description": "Talk to our digital operations lead for clarifications on platform etiquette or collaborations.",
+      "title": "Questions about the site?",
+      "description": "Contact us if you need help.",
       "channels": [
         {
           "label": "Email",

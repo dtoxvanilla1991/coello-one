@@ -2,24 +2,56 @@
   "embedded": {
     "title": "Checkout seguro con Stripe",
     "error": "No se pudo cargar el checkout seguro. Intentalo de nuevo.",
+    "bagChanged": "Tu bolsa o la disponibilidad de los artículos ha cambiado. Revisa tu bolsa. Si ya iniciaste el pago, contacta con soporte antes de volver a intentarlo.",
+    "bagChangedDuringPayment": "Tu bolsa cambió después de iniciar el pago. Restablece la bolsa original para continuar este pago o contacta con soporte antes de volver a intentarlo.",
+    "storageUnavailable": "No hemos podido reanudar el pago de forma segura en este navegador. Revisa la configuración de almacenamiento o contacta con soporte antes de volver a intentarlo.",
+    "expired": "Esta sesión de pago ha caducado. Inicia un nuevo pago para revisar tu pedido de nuevo.",
+    "restart": "Iniciar un nuevo pago",
+    "reviewBag": "Revisar bolsa",
     "subtitle": "Completa tu compra de Coello sin salir del sitio.",
     "loading": "Preparando tu sesion de pago...",
+    "checkingOrder": "Abriendo el estado de tu pedido...",
+    "delivery": {
+      "title": "Dirección de entrega",
+      "coverage": "Entregamos en el Reino Unido, incluida Irlanda del Norte. Las islas del Canal y la isla de Man quedan excluidas.",
+      "requiredHint": "Todos los campos son obligatorios, salvo los indicados como opcionales.",
+      "name": "Nombre completo",
+      "line1": "Dirección, línea 1",
+      "line2": "Dirección, línea 2 (opcional)",
+      "city": "Localidad",
+      "postcode": "Código postal",
+      "country": "Reino Unido",
+      "required": "Completa este campo.",
+      "invalidPostcode": "Introduce un código postal de entrega del Reino Unido.",
+      "invalidAddress": "Revisa tu dirección de entrega e inténtalo de nuevo.",
+      "review": "Revisar dirección de entrega",
+      "reviewTitle": "Dirección de entrega",
+      "edit": "Editar dirección",
+      "continue": "Continuar al pago",
+      "locked": "Para cambiar esta dirección, cerraremos la sesión de pago actual antes de empezar de nuevo.",
+      "editPayment": "Cambiar dirección y reiniciar el pago",
+      "closeError": "No hemos podido cerrar esta sesión de pago de forma segura. Inténtalo de nuevo o contacta con soporte antes de iniciar otro pago."
+    },
     "retry": "Reintentar checkout",
-    "secureNote": "Stripe cifra cada transaccion y calcula los impuestos automaticamente.",
-    "secureDescription": "Confirmaremos el envio en cuanto el pago se complete."
+    "secureNote": "Stripe procesa tu pago de forma segura.",
+    "secureDescription": "Vuelve a la tienda después de pagar para consultar el estado de tu pedido."
   },
   "returnPage": {
     "success": {
       "badge": "Pagado",
-      "body": "Pago confirmado. Te enviaremos el recibo y confirmaremos la entrega en breve."
+      "body": "Pago confirmado. Contáctanos si necesitas ayuda con tu pedido."
     },
     "processing": {
       "badge": "Procesando",
       "body": "Tu pago se está procesando. Normalmente tarda unos segundos."
     },
+    "failed": {
+      "badge": "Pago fallido",
+      "body": "Tu pago no se completó. Contáctanos si necesitas ayuda."
+    },
     "open": {
       "badge": "Pendiente",
-      "body": "Estamos esperando la confirmación de Stripe. Esta página se actualizará automáticamente."
+      "body": "Estamos esperando la confirmación de Stripe."
     },
     "error": {
       "badge": "Problema",
@@ -30,6 +62,7 @@
     "amountLabel": "Importe cobrado",
     "customerLabel": "Recibo enviado a",
     "orderLabel": "Pedido",
+    "statusRefreshError": "No pudimos actualizar el estado del pago. Actualiza esta página o contacta con soporte si se te ha cobrado.",
     "ctaPrimary": "Ver bolsa",
     "ctaSecondary": "Seguir comprando"
   }

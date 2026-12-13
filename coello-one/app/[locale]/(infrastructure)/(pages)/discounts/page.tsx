@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { RequestMetadataMarker } from "@/components/common/RequestMetadataMarker";
 import DiscountsContent from "@/components/pages/DiscountsContent";
 import { getNamespaceCopy } from "@/localization/dictionary";
 import { getRequestLocale } from "@/localization/getRequestLocale";
 
-export function generateMetadata(): Metadata {
-  const { metadata } = getNamespaceCopy(undefined, "pages").discounts;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { metadata } = getNamespaceCopy((await params).locale, "pages").discounts;
   return {
     title: metadata.title,
     description: metadata.description,
@@ -16,5 +21,10 @@ export default async function DiscountsPage() {
   const locale = await getRequestLocale();
   const pageCopy = getNamespaceCopy(locale, "pages").discounts;
 
-  return <DiscountsContent copy={pageCopy} />;
+  return (
+    <>
+      <RequestMetadataMarker />
+      <DiscountsContent copy={pageCopy} />
+    </>
+  );
 }

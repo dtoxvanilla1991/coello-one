@@ -2,24 +2,56 @@
   "embedded": {
     "title": "Secure Stripe checkout",
     "error": "Unable to load the secure checkout experience. Please try again.",
+    "bagChanged": "Your bag or item availability has changed. Review your bag. If you already started payment, contact support before trying again.",
+    "bagChangedDuringPayment": "Your bag changed after payment started. Restore the original bag to continue this payment, or contact support before trying again.",
+    "storageUnavailable": "We couldn't safely resume checkout in this browser. Check your browser storage settings or contact support before trying again.",
+    "expired": "This checkout session has expired. Start a new checkout to review your order again.",
+    "restart": "Start a new checkout",
+    "reviewBag": "Review bag",
     "subtitle": "Complete your Coello Sleeve purchase without leaving the site.",
     "loading": "Preparing your payment session...",
+    "checkingOrder": "Opening your order status...",
+    "delivery": {
+      "title": "Delivery address",
+      "coverage": "We deliver within the United Kingdom, including Northern Ireland. The Channel Islands and Isle of Man are excluded.",
+      "requiredHint": "All fields are required unless marked optional.",
+      "name": "Full name",
+      "line1": "Address line 1",
+      "line2": "Address line 2 (optional)",
+      "city": "Town or city",
+      "postcode": "Postcode",
+      "country": "United Kingdom",
+      "required": "Please complete this field.",
+      "invalidPostcode": "Enter a UK delivery postcode.",
+      "invalidAddress": "Check your delivery address and try again.",
+      "review": "Review delivery address",
+      "reviewTitle": "Delivering to",
+      "edit": "Edit address",
+      "continue": "Continue to payment",
+      "locked": "Changing this address closes the current payment session before you start again.",
+      "editPayment": "Change address and restart payment",
+      "closeError": "We couldn't safely close this payment session. Try again or contact support before starting another checkout."
+    },
     "retry": "Retry checkout",
-    "secureNote": "Stripe encrypts every transaction and calculates tax automatically.",
-    "secureDescription": "We will confirm your delivery as soon as the payment succeeds."
+    "secureNote": "Stripe securely processes your payment.",
+    "secureDescription": "Return to the store after payment to check your order status."
   },
   "returnPage": {
     "success": {
       "badge": "Paid",
-      "body": "Payment confirmed. We'll email your receipt and confirm delivery shortly."
+      "body": "Payment confirmed. Contact us if you need help with your order."
     },
     "processing": {
       "badge": "Processing",
       "body": "Your payment is processing. This usually takes a few seconds."
     },
+    "failed": {
+      "badge": "Payment failed",
+      "body": "Your payment was not completed. Contact us if you need help."
+    },
     "open": {
       "badge": "Open",
-      "body": "We're waiting for Stripe to confirm your payment. This page will update automatically."
+      "body": "We're waiting for Stripe to confirm your payment."
     },
     "error": {
       "badge": "Issue",
@@ -30,6 +62,7 @@
     "amountLabel": "Amount charged",
     "customerLabel": "Receipt sent to",
     "orderLabel": "Order",
+    "statusRefreshError": "We couldn't refresh your payment status. Refresh this page or contact support if you were charged.",
     "ctaPrimary": "View bag",
     "ctaSecondary": "Back to shop"
   }

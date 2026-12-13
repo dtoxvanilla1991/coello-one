@@ -1,8 +1,34 @@
 {
+  "classic": {
+    "fit": "Fit",
+    "male": "Male",
+    "female": "Female",
+    "color": "Color",
+    "colorOption": "Color {color}",
+    "size": "Size",
+    "sizeOption": "Size {size}",
+    "sizeGuide": "Size Guide",
+    "closeSizeGuide": "Close size guide",
+    "mensSizeGuide": "Men's Size Guide",
+    "womensSizeGuide": "Women's Size Guide",
+    "chest": "Chest (cm)",
+    "waist": "Waist (cm)",
+    "hips": "Hips (cm)",
+    "thumbnail": "{product} thumbnail {number}",
+    "addToBag": "Add to Bag"
+  },
+  "resistanceBands": {
+    "name": "Coello Resistance Bands",
+    "subtitle": "Training equipment",
+    "description": "Resistance bands for your training routine.",
+    "detailsTitle": "Product details",
+    "detailsPending": "Colors, resistance levels and kit contents will be confirmed before sale.",
+    "addToBag": "Add to bag"
+  },
+  "cartLimit": "You already have the maximum of {quantity} of this selection in your bag.",
   "availability": {
-    "checkAvailability": "Check availability",
-    "inStock": "In stock",
-    "lowStock": "Low stock",
-    "outOfStock": "Out of stock"
+    "unknown": "Availability is not currently confirmed.",
+    "in_stock": "Available now. Stock is not reserved in your bag.",
+    "unavailable": "This selection is currently unavailable."
   }
 }

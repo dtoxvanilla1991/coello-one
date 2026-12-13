@@ -12,6 +12,15 @@ function buildRequest(pathname: string, acceptLanguage: string) {
 }
 
 describe("proxy Accept-Language negotiation", () => {
+  it("preserves the unlocalized checkout return route and its query", () => {
+    const request = buildRequest("/return?session_id=cs_test_example", "es");
+    const response = proxy(request);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(request.nextUrl.searchParams.get("session_id")).toBe("cs_test_example");
+  });
+
   it("redirects to the Spanish locale when curl sends Accept-Language: es", () => {
     const request = buildRequest("/", "es");
     const response = proxy(request);

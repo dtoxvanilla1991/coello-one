@@ -90,12 +90,12 @@ export default function FAQContent({ categories, initialQuery = "" }: FAQContent
       key: entry.id,
       label: (
         <Flex align="center" justify="space-between" wrap>
-          <Paragraph className="mb-0! text-base font-medium text-gray-900">
+          <Paragraph className="mb-0! text-base font-medium text-gray-900!">
             {entry.question}
           </Paragraph>
           <Flex gap={8} wrap>
             {entry.tags.map((tag) => (
-              <Tag key={`${entry.id}-${tag}`} className="tracking-wide text-gray-500 uppercase">
+              <Tag key={`${entry.id}-${tag}`} className="tracking-wide text-gray-700 uppercase">
                 {tag}
               </Tag>
             ))}
@@ -105,7 +105,10 @@ export default function FAQContent({ categories, initialQuery = "" }: FAQContent
       children: (
         <Flex vertical gap={12} className="pt-3">
           {entry.answer.map((answer, index) => (
-            <Paragraph key={`${entry.id}-answer-${index}`} className="mb-0! text-gray-600">
+            <Paragraph
+              key={`${entry.id}-answer-${index}`}
+              className="mb-0! leading-7 text-gray-700!"
+            >
               {answer}
             </Paragraph>
           ))}
@@ -115,21 +118,22 @@ export default function FAQContent({ categories, initialQuery = "" }: FAQContent
 
   return (
     <Flex vertical gap={24}>
-      <Card className="border-gray-200 bg-white/70 backdrop-blur">
-        <Flex vertical gap={16}>
+      <Card className="rounded-2xl! border-gray-950! bg-gray-950!">
+        <Flex vertical gap={20} className="px-1! py-2! md:px-4! md:py-4!">
           <Flex vertical gap={8}>
-            <Paragraph className="mb-0! text-sm tracking-[0.25em] text-gray-500 uppercase">
+            <Paragraph className="mb-0! text-xs font-semibold tracking-[0.2em] text-gray-300! uppercase">
               {helpFaqCopy.search.overline}
             </Paragraph>
-            <Title level={3} className="mb-0! text-2xl md:text-3xl!">
+            <Title level={2} className="mb-0! text-2xl! text-white! md:text-3xl!">
               {helpFaqCopy.search.title}
             </Title>
-            <Paragraph className="mb-0! text-base text-gray-600">
+            <Paragraph className="mb-0! max-w-2xl text-base leading-7 text-gray-200!">
               {helpFaqCopy.search.description}
             </Paragraph>
           </Flex>
           <Input.Search
             placeholder={helpFaqCopy.search.placeholder}
+            aria-label={helpFaqCopy.search.placeholder}
             size="large"
             allowClear
             onChange={(event) => handleSearchChange(event.target.value)}
@@ -139,7 +143,7 @@ export default function FAQContent({ categories, initialQuery = "" }: FAQContent
           <Flex gap={8} wrap>
             {helpFaqCopy.trendingTopics.map((topic) => (
               <Link key={topic} href={withLocalePath(`search?query=${encodeURIComponent(topic)}`)}>
-                <Tag className="cursor-pointer border-gray-200 bg-gray-50 text-gray-700">
+                <Tag className="cursor-pointer rounded-full! border-gray-600! bg-gray-800! px-3! py-1! text-gray-100!">
                   #{topic}
                 </Tag>
               </Link>
@@ -159,13 +163,13 @@ export default function FAQContent({ categories, initialQuery = "" }: FAQContent
         </Card>
       ) : (
         filteredCategories.map((category) => (
-          <Card key={category.id} className="border-gray-200">
+          <Card key={category.id} className="rounded-2xl! border-gray-200">
             <Flex vertical gap={16}>
               <Flex vertical gap={4}>
-                <Title level={4} className="mb-0! text-xl font-semibold">
+                <Title level={2} className="mb-0! text-xl! font-semibold">
                   {category.title}
                 </Title>
-                <Paragraph className="mb-0! text-gray-600">{category.summary}</Paragraph>
+                <Paragraph className="mb-0! leading-7 text-gray-700!">{category.summary}</Paragraph>
               </Flex>
               <Collapse
                 items={renderCollapseItems(category)}

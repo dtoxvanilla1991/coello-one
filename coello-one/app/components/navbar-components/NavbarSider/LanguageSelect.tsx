@@ -68,6 +68,7 @@ export default function LanguageSelect() {
         disabled={isPending}
         onChange={handleChange}
         options={LANGUAGE_OPTIONS}
+        getPopupContainer={(trigger) => trigger.parentElement ?? trigger}
       />
     </>
   );

@@ -1,5 +1,4 @@
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { cleanup } from "@testing-library/react";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import type { AnchorHTMLAttributes, ImgHTMLAttributes, ReactNode } from "react";
 import { expect, afterEach, mock } from "bun:test";
@@ -16,6 +15,7 @@ import {
 
 // Register the DOM environment
 GlobalRegistrator.register();
+const { cleanup } = await import("@testing-library/react");
 
 // Prevent tests from mutating the checked-in product cache DB.
 process.env.PRODUCT_CACHE_DB_PATH = ":memory:";

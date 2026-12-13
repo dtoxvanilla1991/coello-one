@@ -6,6 +6,7 @@
   "shippingStatus": {
     "qualifiedCopy": "You have qualified for free standard delivery",
     "progressCopy": "Add {amount} more for free standard delivery",
+    "nearThresholdCopy": "Add another item — free standard delivery on orders over £45",
     "qualifiedTooltip": "Enjoy free standard delivery on this order.",
     "progressTooltip": "Free standard delivery applies to UK orders over £45."
   },
@@ -16,36 +17,27 @@
     "wishlistTitle": "Wishlist"
   },
   "summary": {
-    "discountTitle": "Discount code",
-    "discountPlaceholder": "Enter code",
-    "discountApply": "Apply",
-    "discountHelp": "Gift card codes can be applied at checkout.",
     "title": "Order summary",
     "subtotal": "Subtotal",
     "shipping": "Standard delivery",
     "shippingFree": "Free",
     "total": "Total",
     "taxes": "Taxes included where applicable",
-    "checkoutCta": "Checkout securely",
-    "accepted": "We accept"
+    "checkoutCta": "Checkout securely"
   },
   "items": {
     "fitMale": "Men's",
     "fitFemale": "Women's",
-    "tag": "Core favorite",
+    "fitUnisex": "Unisex",
+    "detailsPending": "Product details to be confirmed",
     "sizeLabel": "Size",
     "quantity": "Qty",
+    "quantityFor": "Quantity for {item}",
+    "decreaseQuantity": "Decrease quantity for {item}",
+    "increaseQuantity": "Increase quantity for {item}",
     "remove": "Remove",
+    "removeItem": "Remove {item}",
     "continueShopping": "Continue shopping"
-  },
-  "extras": {
-    "title": "Add a little extra",
-    "description": "Add one or more of these items to get free delivery.",
-    "highlights": {
-      "unlockFreeDelivery": "Add to unlock free delivery"
-    },
-    "added": "Added",
-    "add": "Add"
   },
   "empty": {
     "title": "Your bag is empty",
@@ -54,7 +46,7 @@
   },
   "reservation": {
     "title": "Your items are not reserved",
-    "body": "Checkout quickly to make sure you do not miss out."
+    "body": "Items may sell out while they are in your bag."
   },
   "wishlist": {
     "title": "Save to wishlist",

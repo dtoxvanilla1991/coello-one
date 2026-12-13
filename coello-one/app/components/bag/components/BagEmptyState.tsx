@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Card, Empty, Flex, Typography } from "antd";
+import type { RefObject } from "react";
 import { useTranslations } from "@/localization/useTranslations";
 import EmptyBagIcon from "@public/icons/EmptyBag";
 
@@ -8,9 +9,10 @@ const { Title } = Typography;
 
 type BagEmptyStateProps = {
   onContinueShopping: () => void;
+  continueButtonRef: RefObject<HTMLButtonElement | null>;
 };
 
-export function BagEmptyState({ onContinueShopping }: BagEmptyStateProps) {
+export function BagEmptyState({ onContinueShopping, continueButtonRef }: BagEmptyStateProps) {
   const bagCopy = useTranslations("bag");
   const emptyCopy = bagCopy.empty;
   return (
@@ -24,7 +26,7 @@ export function BagEmptyState({ onContinueShopping }: BagEmptyStateProps) {
           description={emptyCopy.description}
           styles={{ image: { marginBottom: 12 } }}
         />
-        <Button type="primary" size="large" onClick={onContinueShopping}>
+        <Button ref={continueButtonRef} type="primary" size="large" onClick={onContinueShopping}>
           {emptyCopy.cta}
         </Button>
       </Flex>

@@ -1,13 +1,13 @@
 {
   "metadata": {
     "title": "Coello Help Centre",
-    "description": "Explore delivery timelines, returns, concierge contact options, and more inside the Coello help centre."
+    "description": "Find information about UK delivery, returns and how to contact Coello."
   },
   "quickLinks": [
     {
       "id": "faq",
       "title": "Find your answer fast",
-      "description": "Browse our curated FAQ updated weekly by the concierge desk.",
+      "description": "Browse answers to common questions about Coello.",
       "href": "faq",
       "icon": "question",
       "ctaLabel": "Explore"
@@ -15,7 +15,7 @@
     {
       "id": "delivery",
       "title": "Delivery timelines",
-      "description": "See shipping cut-offs, courier partners, and international ETAs.",
+      "description": "Read about delivery to UK addresses.",
       "href": "delivery-information",
       "icon": "arrow",
       "ctaLabel": "Explore"
@@ -23,7 +23,7 @@
     {
       "id": "returns",
       "title": "Returns & exchanges",
-      "description": "Review our 30-day promise and start a size swap in minutes.",
+      "description": "Read the returns policy and find out how to contact us.",
       "href": "returns-policy",
       "icon": "arrow",
       "ctaLabel": "Explore"
@@ -31,7 +31,7 @@
     {
       "id": "international",
       "title": "International orders",
-      "description": "Understand duties, currency support, and customs tracking.",
+      "description": "Read about the current availability of international orders.",
       "href": "orders-international",
       "icon": "arrow",
       "ctaLabel": "Explore"
@@ -39,15 +39,15 @@
   ],
   "hero": {
     "title": "Welcome to the Coello Help Centre",
-    "description": "From sleeve fit to customs duties, we cover every detail so you can focus on feeling incredible."
+    "description": "Find information about products, orders, delivery and returns."
   },
   "introCard": {
-    "title": "Concierge-crafted support",
-    "description": "Our help hub mirrors the premium experience in our flagship stores—curated, proactive, and multilingual-ready. Start with the tiles below or connect with our concierge team any time."
+    "title": "How can we help?",
+    "description": "Browse the topics below or contact us by email."
   },
   "contactCard": {
-    "title": "Speak with concierge",
-    "description": "Need something specific? Our team can help with sizing, orders, and delivery questions.",
+    "title": "Contact Coello",
+    "description": "Email us with questions about sizing, orders or delivery.",
     "channelsLabel": "Contact",
     "buttonLabel": "Contact us",
     "buttonHref": "contact-us"

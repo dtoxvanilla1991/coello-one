@@ -1,0 +1,1 @@
+ALTER TABLE `stripe_order_events` ADD `processed_at` timestamp;

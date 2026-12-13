@@ -1,17 +1,17 @@
 "use client";
 
 import { Button, Flex } from "antd";
+import type { RefObject } from "react";
 import type { CartItem } from "@/store/cartStore";
-import type { ExtraItem } from "../types";
 import { useTranslations } from "@/localization/useTranslations";
 import { BagItemCard } from "./BagItemCard";
-import { RecommendedExtrasCard } from "./RecommendedExtrasCard";
 
 type BagItemsSectionProps = {
   items: CartItem[];
   onQuantityChange: (id: string, quantity: number) => void;
-  onRemove: (id: string) => void;
-  onAddExtra: (extra: ExtraItem) => void;
+  onRemove: (id: string, wasFocused: boolean) => void;
+  registerRemoveButton: (id: string, button: HTMLElement | null) => void;
+  continueButtonRef: RefObject<HTMLButtonElement | null>;
   onContinueShopping: () => void;
 };
 
@@ -19,7 +19,8 @@ export function BagItemsSection({
   items,
   onQuantityChange,
   onRemove,
-  onAddExtra,
+  registerRemoveButton,
+  continueButtonRef,
   onContinueShopping,
 }: BagItemsSectionProps) {
   const bagCopy = useTranslations("bag");
@@ -31,12 +32,11 @@ export function BagItemsSection({
           item={item}
           onQuantityChange={onQuantityChange}
           onRemove={onRemove}
+          registerRemoveButton={registerRemoveButton}
         />
       ))}
 
-      <RecommendedExtrasCard items={items} onAddExtra={onAddExtra} />
-
-      <Button type="link" onClick={onContinueShopping}>
+      <Button ref={continueButtonRef} type="link" onClick={onContinueShopping}>
         {bagCopy.items.continueShopping}
       </Button>
     </Flex>

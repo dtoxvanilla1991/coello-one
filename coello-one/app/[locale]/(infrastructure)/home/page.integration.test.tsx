@@ -5,6 +5,7 @@ import { setNavigationState } from "@test-utils/navigation";
 import { POST as setLanguage } from "../api/set-language/route";
 import { LocaleProvider } from "@/localization/LocaleProvider";
 import { MainBanner } from "./MainBanner";
+import SalesBlock from "./SalesBlock";
 import { getTestTranslations } from "@test-utils/translations";
 
 const HOME_ES_COPY = getTestTranslations("home", "es-ES");
@@ -47,5 +48,17 @@ describe("Home route integration", () => {
 
     expect(await screen.findByText(MAIN_BANNER_ES.headline)).toBeTruthy();
     expect(screen.getByRole("button", { name: MAIN_BANNER_ES.ctaLabel })).toBeTruthy();
+  });
+
+  it("shows the delivery policy in Spanish", () => {
+    render(
+      <LocaleProvider value="es-ES">
+        <SalesBlock />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole("region", { name: HOME_ES_COPY.salesBlock.title })).toBeTruthy();
+    expect(screen.getByText(HOME_ES_COPY.salesBlock.description)).toBeTruthy();
+    expect(screen.getByRole("button", { name: HOME_ES_COPY.salesBlock.shopWomen })).toBeTruthy();
   });
 });

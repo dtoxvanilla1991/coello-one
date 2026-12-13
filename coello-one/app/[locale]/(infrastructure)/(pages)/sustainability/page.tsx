@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { RequestMetadataMarker } from "@/components/common/RequestMetadataMarker";
 import SustainabilityContent from "@/components/pages/SustainabilityContent";
 import { getNamespaceCopy } from "@/localization/dictionary";
 import { getRequestLocale } from "@/localization/getRequestLocale";
 
-export function generateMetadata(): Metadata {
-  const { metadata } = getNamespaceCopy(undefined, "pages").sustainability;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { metadata } = getNamespaceCopy((await params).locale, "pages").sustainability;
   return {
     title: metadata.title,
     description: metadata.description,
@@ -16,5 +21,10 @@ export default async function SustainabilityPage() {
   const locale = await getRequestLocale();
   const pageCopy = getNamespaceCopy(locale, "pages").sustainability;
 
-  return <SustainabilityContent copy={pageCopy} />;
+  return (
+    <>
+      <RequestMetadataMarker />
+      <SustainabilityContent copy={pageCopy} />
+    </>
+  );
 }

@@ -1,8 +1,34 @@
 {
+  "classic": {
+    "fit": "Corte",
+    "male": "Hombre",
+    "female": "Mujer",
+    "color": "Color",
+    "colorOption": "Color {color}",
+    "size": "Talla",
+    "sizeOption": "Talla {size}",
+    "sizeGuide": "Guía de tallas",
+    "closeSizeGuide": "Cerrar guía de tallas",
+    "mensSizeGuide": "Guía de tallas de hombre",
+    "womensSizeGuide": "Guía de tallas de mujer",
+    "chest": "Pecho (cm)",
+    "waist": "Cintura (cm)",
+    "hips": "Cadera (cm)",
+    "thumbnail": "Miniatura {number} de {product}",
+    "addToBag": "Añadir a la bolsa"
+  },
+  "resistanceBands": {
+    "name": "Bandas de resistencia Coello",
+    "subtitle": "Equipamiento de entrenamiento",
+    "description": "Bandas de resistencia para tu rutina de entrenamiento.",
+    "detailsTitle": "Detalles del producto",
+    "detailsPending": "Los colores, niveles de resistencia y el contenido del kit se confirmarán antes de la venta.",
+    "addToBag": "Añadir a la bolsa"
+  },
+  "cartLimit": "Ya tienes el máximo de {quantity} unidades de esta selección en tu bolsa.",
   "availability": {
-    "checkAvailability": "Comprobar disponibilidad",
-    "inStock": "En stock",
-    "lowStock": "Pocas unidades",
-    "outOfStock": "Agotado"
+    "unknown": "La disponibilidad no está confirmada actualmente.",
+    "in_stock": "Disponible ahora. Las existencias no se reservan en tu bolsa.",
+    "unavailable": "Esta selección no está disponible actualmente."
   }
 }

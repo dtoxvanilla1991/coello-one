@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // TEST-WAIVER: Route shell composes localized content and a tested child component.
 export default async function DeliveryInformationPage() {
   const locale = await getRequestLocale();
-  const withLocalePath = createLocalePath();
+  const withLocalePath = createLocalePath(locale);
   const copy = getNamespaceCopy(locale, "helpDelivery");
 
   return (

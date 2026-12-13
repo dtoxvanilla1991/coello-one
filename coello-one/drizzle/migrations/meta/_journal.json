@@ -15,6 +15,41 @@
       "when": 1764550755098,
       "tag": "0001_stripe_orders",
       "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797164607135,
+      "tag": "0002_webhook_processing",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1797165251299,
+      "tag": "0003_inventory_items",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1797166523011,
+      "tag": "0004_inventory_adjustments",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1797185502834,
+      "tag": "0005_regular_dagger",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1797185863061,
+      "tag": "0006_sweet_franklin_storm",
+      "breakpoints": true
     }
   ]
 }

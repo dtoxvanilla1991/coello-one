@@ -1,13 +1,13 @@
 {
   "metadata": {
     "title": "Centro de ayuda de Coello",
-    "description": "Explora plazos de entrega, devoluciones, canales de concierge y más dentro del centro de ayuda de Coello."
+    "description": "Encuentra información sobre entregas en el Reino Unido, devoluciones y cómo contactar con Coello."
   },
   "quickLinks": [
     {
       "id": "faq",
       "title": "Encuentra respuestas al instante",
-      "description": "Revisa nuestro FAQ curado y actualizado cada semana por concierge.",
+      "description": "Consulta las respuestas a preguntas frecuentes sobre Coello.",
       "href": "faq",
       "icon": "question",
       "ctaLabel": "Explorar"
@@ -15,7 +15,7 @@
     {
       "id": "delivery",
       "title": "Tiempos de entrega",
-      "description": "Consulta cortes de envío, socios de mensajería y ETAs internacionales.",
+      "description": "Consulta la información sobre entregas a direcciones del Reino Unido.",
       "href": "delivery-information",
       "icon": "arrow",
       "ctaLabel": "Explorar"
@@ -23,7 +23,7 @@
     {
       "id": "returns",
       "title": "Devoluciones y cambios",
-      "description": "Repasa nuestra promesa de 30 días y solicita un cambio de talla en minutos.",
+      "description": "Consulta la política de devoluciones y cómo contactar con nosotros.",
       "href": "returns-policy",
       "icon": "arrow",
       "ctaLabel": "Explorar"
@@ -31,7 +31,7 @@
     {
       "id": "international",
       "title": "Pedidos internacionales",
-      "description": "Comprende aranceles, divisas admitidas y seguimiento de aduanas.",
+      "description": "Consulta la disponibilidad actual de pedidos internacionales.",
       "href": "orders-international",
       "icon": "arrow",
       "ctaLabel": "Explorar"
@@ -39,15 +39,15 @@
   ],
   "hero": {
     "title": "Bienvenido al centro de ayuda de Coello",
-    "description": "Desde el ajuste de la manga hasta los aranceles, cubrimos cada detalle para que solo te ocupes de sentirte increíble."
+    "description": "Encuentra información sobre productos, pedidos, entregas y devoluciones."
   },
   "introCard": {
-    "title": "Soporte creado por concierge",
-    "description": "Nuestro hub de ayuda replica la experiencia premium de nuestras flagship: curada, proactiva y lista para varios idiomas. Empieza con las tarjetas o conecta con concierge cuando quieras."
+    "title": "¿Cómo podemos ayudarte?",
+    "description": "Explora los temas siguientes o contáctanos por correo electrónico."
   },
   "contactCard": {
-    "title": "Habla con concierge",
-    "description": "¿Necesitas algo específico? Te ayudamos con tallas, pedidos y dudas de entrega.",
+    "title": "Contacta con Coello",
+    "description": "Escríbenos por correo electrónico con preguntas sobre tallas, pedidos o entregas.",
     "channelsLabel": "Contacto",
     "buttonLabel": "Contáctanos",
     "buttonHref": "contact-us"

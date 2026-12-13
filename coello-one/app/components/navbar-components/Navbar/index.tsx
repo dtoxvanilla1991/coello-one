@@ -10,7 +10,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { NavbarSearch } from "../NavbarSearch";
 import { useAtom, useAtomValue } from "jotai";
-import { siderCollapsedAtom, siderAnimatingAtom } from "@/store/siderStore";
+import { siderCollapsedAtom } from "@/store/siderStore";
 import { cartCountAtom } from "@/store/cartStore";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -23,7 +23,6 @@ const { Header } = Layout;
 export function Navbar() {
   const [collapsed, setCollapsed] = useAtom(siderCollapsedAtom);
   const cartCount = useAtomValue(cartCountAtom);
-  const isSiderAnimating = useAtomValue(siderAnimatingAtom);
 
   const [searchVisible, setSearchVisible] = useState<boolean>(false);
   const router = useRouter();
@@ -36,9 +35,6 @@ export function Navbar() {
   const toggleSearch = () => setSearchVisible((prev) => !prev);
   const navigateToBag = () => router.push(bagHref);
   const handleToggleSider = () => {
-    if (isSiderAnimating) {
-      return;
-    }
     setCollapsed((prev) => !prev);
   };
 
@@ -50,14 +46,15 @@ export function Navbar() {
       style={{ minHeight: "var(--navbar-height, 56px)" }}
     >
       <Button
+        id="navbar-menu-button"
         type="text"
         size="large"
         icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
         onClick={handleToggleSider}
         className="text-lg"
         aria-label={navbarCopy.buttons.toggleMenu}
-        disabled={isSiderAnimating}
-        aria-disabled={isSiderAnimating}
+        aria-controls="navbar-navigation"
+        aria-expanded={!collapsed}
       />
       <Flex className={visibilityClass} justify="center" align="center">
         <Link href={homeHref} className="ml-2 block pt-1">

@@ -1,9 +1,16 @@
 {
+  "featuredTitle": "Destacados",
   "mainBanner": {
-    "headline": "AHORA TU HISTORIA RESALTA.",
+    "headline": "Creado para moverte. Diseñado para destacar.",
     "ctaAnalyticsKey": "home.mainBanner.cta",
     "ctaVariant": "primary",
     "ctaLabel": "Comprar ahora"
+  },
+  "salesBlock": {
+    "title": "Envío gratis al Reino Unido en pedidos superiores a £45",
+    "description": "El envío estándar al Reino Unido cuesta £5 para pedidos de £45 o menos.",
+    "shopWomen": "Comprar mujer",
+    "shopMen": "Comprar hombre"
   },
   "popularSection": {
     "filters": [

@@ -79,7 +79,13 @@ function getPreferredLocale(request: NextRequest): SupportedLocale {
 const PUBLIC_FILE = /\.(.*)$/;
 
 function shouldBypassPath(pathname: string): boolean {
-  return pathname.startsWith("/_next") || pathname.startsWith("/api") || PUBLIC_FILE.test(pathname);
+  return (
+    pathname === "/return" ||
+    pathname === "/return/" ||
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/api") ||
+    PUBLIC_FILE.test(pathname)
+  );
 }
 
 function applyLocaleArtifacts(

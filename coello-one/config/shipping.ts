@@ -1,0 +1,2 @@
+export const UK_SHIPPING_PENCE = 500;
+export const FREE_SHIPPING_ABOVE_PENCE = 4500;

@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import { BagContent } from "@/components/bag/BagContent";
+import { RequestMetadataMarker } from "@/components/common/RequestMetadataMarker";
 import { getNamespaceCopy } from "@/localization/dictionary";
 
-export function generateMetadata(): Metadata {
-  const { metadata } = getNamespaceCopy(undefined, "bag");
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const { metadata } = getNamespaceCopy(locale, "bag");
   return {
     title: metadata.title,
     description: metadata.description,
@@ -11,5 +17,10 @@ export function generateMetadata(): Metadata {
 }
 
 export default function BagPage() {
-  return <BagContent />;
+  return (
+    <>
+      <RequestMetadataMarker />
+      <BagContent />
+    </>
+  );
 }

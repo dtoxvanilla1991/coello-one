@@ -2,35 +2,43 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Flex, Tag, Typography } from "antd";
+import { useAtomValue, useSetAtom } from "jotai";
+import { z } from "zod";
+import { cartItemsAtom, clearCartAtom } from "@/store/cartStore";
+import {
+  checkoutCartFingerprint,
+  finishStoredCheckoutAttempt,
+} from "@/utils/checkoutAttemptStorage";
+import { SUPPORT_EMAIL } from "@config/support";
+import { getOrderDisplayState, type OrderDisplayState } from "./getCheckoutReturnState";
 
-const { Text } = Typography;
+const { Link, Text } = Typography;
 
-type StatusKey = "success" | "processing" | "open" | "error";
-
-const STATUS_BADGE_COLOR: Record<StatusKey, string> = {
+const STATUS_BADGE_COLOR: Record<OrderDisplayState, string> = {
   success: "green",
   processing: "gold",
   open: "blue",
   error: "red",
+  failed: "red",
 };
 
-type SafeOrderSnapshot = {
-  sessionId: string;
-  status: string | null;
-  paymentStatus: string | null;
-  currency: string | null;
-  amountTotal: number | null;
-  locale: string | null;
-  updatedAt: string | null;
-  createdAt: string | null;
-  events: Array<{ type: string; created: number }>;
-};
+const orderResponseSchema = z.object({
+  order: z
+    .object({
+      status: z.string().nullable(),
+      paymentStatus: z.string().nullable(),
+      paymentFailed: z.boolean(),
+      events: z.array(z.object({ type: z.string(), created: z.number() })),
+    })
+    .nullable(),
+});
 
 type ReturnCopy = {
   title: string;
   amountLabel: string;
   customerLabel: string;
   orderLabel: string;
+  statusRefreshError: string;
   missingSession: string;
   ctaPrimary: string;
   ctaSecondary: string;
@@ -38,40 +46,42 @@ type ReturnCopy = {
   processing: { badge: string; body: string };
   open: { badge: string; body: string };
   error: { badge: string; body: string };
+  failed: { badge: string; body: string };
 };
 
 export type ReturnOrderStatusClientProps = {
   sessionId: string;
   returnCopy: ReturnCopy;
-  initialStatusKey: StatusKey;
+  initialStatusKey: OrderDisplayState;
+  initialRefreshError: boolean;
 };
-
-function mapOrderToStatusKey(order: SafeOrderSnapshot | null): StatusKey {
-  if (!order) {
-    return "open";
-  }
-
-  if (order.status === "complete") {
-    return order.paymentStatus === "paid" ? "success" : "processing";
-  }
-
-  if (order.status === "open") {
-    return "open";
-  }
-
-  return "error";
-}
 
 export function ReturnOrderStatusClient({
   sessionId,
   returnCopy,
   initialStatusKey,
+  initialRefreshError,
 }: ReturnOrderStatusClientProps) {
-  const [statusKey, setStatusKey] = useState<StatusKey>(initialStatusKey);
-  const [events, setEvents] = useState<Array<{ type: string; created: number }>>([]);
+  const [statusKey, setStatusKey] = useState<OrderDisplayState>(initialStatusKey);
+  const [refreshError, setRefreshError] = useState(initialRefreshError);
+  const items = useAtomValue(cartItemsAtom);
+  const clearCart = useSetAtom(clearCartAtom);
 
   const statusCopy = returnCopy[statusKey];
-  const shouldPoll = useMemo(() => statusKey === "open" || statusKey === "processing", [statusKey]);
+  const shouldPoll = useMemo(
+    () => statusKey === "open" || statusKey === "processing" || statusKey === "failed",
+    [statusKey],
+  );
+
+  useEffect(() => {
+    if (statusKey !== "success") return;
+    try {
+      const paidCart = finishStoredCheckoutAttempt(sessionId);
+      if (paidCart !== null && paidCart === checkoutCartFingerprint(items)) clearCart();
+    } catch (error) {
+      console.error("Unable to clear the completed checkout attempt", error);
+    }
+  }, [statusKey, sessionId, items, clearCart]);
 
   useEffect(() => {
     if (!shouldPoll) {
@@ -83,43 +93,59 @@ export function ReturnOrderStatusClient({
     const intervalMs = 2500;
     let cancelled = false;
     let timer: number | null = null;
+    let requestTimer: number | null = null;
+    let controller: AbortController | null = null;
 
     const tick = async () => {
       attempts += 1;
+      let continuePolling = true;
+      controller = new AbortController();
+      requestTimer = window.setTimeout(() => controller?.abort(), 10000);
       try {
         const response = await fetch(
           `/api/checkout/order?session_id=${encodeURIComponent(sessionId)}`,
+          { signal: controller.signal, cache: "no-store" },
         );
-        const payload = (await response.json().catch(() => null)) as {
-          order: SafeOrderSnapshot | null;
-        } | null;
+        if (!response.ok) {
+          throw new Error(`Order status request failed: ${response.status}`);
+        }
+        const payload = orderResponseSchema.parse(await response.json());
 
         if (cancelled) {
           return;
         }
 
-        const nextOrder = payload?.order ?? null;
-        setStatusKey(mapOrderToStatusKey(nextOrder));
-        setEvents(nextOrder?.events ?? []);
-      } catch {
-        // Swallow polling errors; server-rendered state remains visible.
+        if (payload.order) {
+          const nextStatus = getOrderDisplayState(payload.order);
+          continuePolling = nextStatus !== "success" && nextStatus !== "error";
+          setStatusKey(nextStatus);
+        }
+        setRefreshError(false);
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Unable to refresh checkout order status", error);
+          setRefreshError(true);
+        }
+      } finally {
+        if (requestTimer !== null) window.clearTimeout(requestTimer);
       }
 
-      if (attempts >= maxAttempts) {
-        if (timer) {
-          window.clearInterval(timer);
+      if (!cancelled && continuePolling) {
+        if (attempts < maxAttempts) {
+          timer = window.setTimeout(() => void tick(), intervalMs);
+        } else {
+          setRefreshError(true);
         }
       }
     };
 
     void tick();
-    timer = window.setInterval(() => void tick(), intervalMs);
 
     return () => {
       cancelled = true;
-      if (timer) {
-        window.clearInterval(timer);
-      }
+      if (timer !== null) window.clearTimeout(timer);
+      if (requestTimer !== null) window.clearTimeout(requestTimer);
+      controller?.abort();
     };
   }, [sessionId, shouldPoll]);
 
@@ -134,22 +160,11 @@ export function ReturnOrderStatusClient({
 
       <Text className="text-base text-gray-600">{statusCopy.body}</Text>
 
-      {events.length > 0 ? (
-        <Alert
-          type="info"
-          showIcon
-          title={events[0]?.type ?? ""}
-          description={
-            <Flex vertical gap={4}>
-              {events.slice(0, 6).map((event) => (
-                <Text key={`${event.type}:${event.created}`} className="text-xs text-gray-500">
-                  {event.type} · {new Date(event.created * 1000).toLocaleString()}
-                </Text>
-              ))}
-            </Flex>
-          }
-          className="rounded-xl! border border-gray-200!"
-        />
+      {refreshError ? (
+        <Alert type="warning" showIcon title={returnCopy.statusRefreshError} />
+      ) : null}
+      {refreshError || statusKey === "error" || statusKey === "failed" ? (
+        <Link href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</Link>
       ) : null}
     </Flex>
   );

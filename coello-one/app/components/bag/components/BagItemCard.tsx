@@ -1,24 +1,43 @@
 "use client";
 
 import Image from "next/image";
-import { Button, Card, Flex, InputNumber, Space, Tag, Typography } from "antd";
+import { Button, Card, Flex, InputNumber, Space, Typography } from "antd";
+import { MinusOutlined, PlusOutlined } from "@ant-design/icons";
+import { RESISTANCE_BANDS_SLUG } from "@/[locale]/(infrastructure)/(products)/one-sleeve-classic/resistance-bands/constants";
 import type { CartItem } from "@/store/cartStore";
 import { useTranslations } from "@/localization/useTranslations";
+import { formatMessage } from "@/localization/formatMessage";
 import { formatPrice } from "../constants";
+import { MAX_CART_ITEM_QUANTITY } from "@config/cart";
 
 const { Title, Text } = Typography;
 
 type BagItemCardProps = {
   item: CartItem;
   onQuantityChange: (id: string, quantity: number) => void;
-  onRemove: (id: string) => void;
+  onRemove: (id: string, wasFocused: boolean) => void;
+  registerRemoveButton: (id: string, button: HTMLElement | null) => void;
 };
 
-export function BagItemCard({ item, onQuantityChange, onRemove }: BagItemCardProps) {
+export function BagItemCard({
+  item,
+  onQuantityChange,
+  onRemove,
+  registerRemoveButton,
+}: BagItemCardProps) {
   const bagCopy = useTranslations("bag");
   const itemsCopy = bagCopy.items;
   const priceLabel = formatPrice.format(item.price * item.quantity);
-  const fitCopy = item.fit === "male" ? itemsCopy.fitMale : itemsCopy.fitFemale;
+  const fitCopy =
+    item.fit === "male"
+      ? itemsCopy.fitMale
+      : item.fit === "female"
+        ? itemsCopy.fitFemale
+        : itemsCopy.fitUnisex;
+  const variantLabel =
+    item.productSlug === RESISTANCE_BANDS_SLUG
+      ? itemsCopy.detailsPending
+      : `${fitCopy} / ${item.color} / ${itemsCopy.sizeLabel} ${item.size}`;
 
   return (
     <Card
@@ -32,13 +51,7 @@ export function BagItemCard({ item, onQuantityChange, onRemove }: BagItemCardPro
           justify="center"
           className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl"
         >
-          <Image
-            src={item.image}
-            alt={`${item.name} preview`}
-            fill
-            className="object-cover"
-            sizes="112px"
-          />
+          <Image src={item.image} alt="" fill className="object-cover" sizes="112px" />
         </Flex>
         <Flex vertical gap={12} justify="space-between" className="min-w-[180px] flex-1">
           <Flex vertical gap={4}>
@@ -46,29 +59,73 @@ export function BagItemCard({ item, onQuantityChange, onRemove }: BagItemCardPro
               <Title level={4} className="m-0! text-lg!">
                 {item.name}
               </Title>
-              <Tag className="rounded-full! bg-black! px-3 py-1 text-white!">{itemsCopy.tag}</Tag>
             </Space>
-            <Text className="text-sm text-gray-500">
-              {`${fitCopy} / ${item.color} / ${itemsCopy.sizeLabel} ${item.size}`}
-            </Text>
+            <Text className="text-sm text-gray-500">{variantLabel}</Text>
           </Flex>
           <Flex justify="space-between" align="center" wrap className="gap-3">
-            <Space align="center" size={6}>
+            <Flex vertical gap={4}>
               <Text className="text-xs text-gray-500 uppercase">{itemsCopy.quantity}</Text>
-              <InputNumber
-                min={1}
-                value={item.quantity}
-                size="small"
-                aria-label={`${itemsCopy.quantity} for ${item.name}`}
-                onChange={(value) => {
-                  const nextValue = Number(value ?? item.quantity);
-                  onQuantityChange(item.id, nextValue);
-                }}
-              />
-            </Space>
+              <Flex align="center" gap={4}>
+                <Button
+                  aria-label={formatMessage(itemsCopy.decreaseQuantity, {
+                    item: `${item.name}, ${variantLabel}`,
+                  })}
+                  className="size-11!"
+                  icon={<MinusOutlined />}
+                  aria-disabled={item.quantity <= 1}
+                  onClick={() => {
+                    if (item.quantity > 1) onQuantityChange(item.id, item.quantity - 1);
+                  }}
+                />
+                <InputNumber
+                  min={1}
+                  max={MAX_CART_ITEM_QUANTITY}
+                  precision={0}
+                  controls={false}
+                  value={item.quantity}
+                  aria-label={formatMessage(itemsCopy.quantityFor, {
+                    item: `${item.name}, ${variantLabel}`,
+                  })}
+                  className="w-14!"
+                  onChange={(value) => {
+                    const nextValue = Number(value ?? item.quantity);
+                    if (
+                      Number.isInteger(nextValue) &&
+                      nextValue >= 1 &&
+                      nextValue <= MAX_CART_ITEM_QUANTITY
+                    ) {
+                      onQuantityChange(item.id, nextValue);
+                    }
+                  }}
+                />
+                <Button
+                  aria-label={formatMessage(itemsCopy.increaseQuantity, {
+                    item: `${item.name}, ${variantLabel}`,
+                  })}
+                  className="size-11!"
+                  icon={<PlusOutlined />}
+                  aria-disabled={item.quantity >= MAX_CART_ITEM_QUANTITY}
+                  onClick={() => {
+                    if (item.quantity < MAX_CART_ITEM_QUANTITY) {
+                      onQuantityChange(item.id, item.quantity + 1);
+                    }
+                  }}
+                />
+              </Flex>
+            </Flex>
             <Space align="center" size={16}>
               <Text className="text-lg font-semibold">{priceLabel}</Text>
-              <Button type="link" danger onClick={() => onRemove(item.id)}>
+              <Button
+                type="link"
+                danger
+                aria-label={formatMessage(itemsCopy.removeItem, {
+                  item: `${item.name}, ${variantLabel}`,
+                })}
+                ref={(button) => registerRemoveButton(item.id, button)}
+                onClick={(event) =>
+                  onRemove(item.id, document.activeElement === event.currentTarget)
+                }
+              >
                 {itemsCopy.remove}
               </Button>
             </Space>

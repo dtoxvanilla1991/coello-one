@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider, createStore } from "jotai";
 import { cartItemsAtom } from "@/store/cartStore";
-import { siderAnimatingAtom } from "@/store/siderStore";
 import type { CartItem } from "@/store/cartStore";
 import { resetNavigationMocks, routerMocks } from "@test-utils/navigation";
 import { DEFAULT_LOCALE } from "@config/i18n";
@@ -14,15 +13,13 @@ describe("Navbar", () => {
     resetNavigationMocks();
   });
 
-  const renderNavbar = (cartQuantity = 0, options?: { animating?: boolean }) => {
+  const renderNavbar = (cartQuantity = 0) => {
     const store = createStore();
-    if (options?.animating) {
-      store.set(siderAnimatingAtom, true);
-    }
     if (cartQuantity > 0) {
       const items: CartItem[] = [
         {
           id: "osc-item",
+          productSlug: "one-sleeve-classic",
           name: "One Sleeve Classic",
           image: "/athletes/vertical/coello_one_classic_gray_front.png",
           price: 45,
@@ -59,10 +56,12 @@ describe("Navbar", () => {
     expect(routerMocks.push).toHaveBeenCalledWith(`/${DEFAULT_LOCALE}/bag`);
   });
 
-  it("disables the menu toggle while the Sider animates", () => {
-    renderNavbar(0, { animating: true });
+  it("updates the menu toggle's expanded state", () => {
+    renderNavbar();
 
     const toggleButton = screen.getByRole("button", { name: /toggle navigation menu/i });
-    expect(toggleButton.hasAttribute("disabled")).toBe(true);
+    expect(toggleButton.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggleButton);
+    expect(toggleButton.getAttribute("aria-expanded")).toBe("true");
   });
 });

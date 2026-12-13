@@ -26,7 +26,7 @@ export default function HelpPageShell({
   children,
 }: HelpPageShellProps) {
   return (
-    <Flex vertical gap={24} className="mx-auto w-full max-w-5xl px-4 py-12 md:px-6 lg:px-0">
+    <Flex vertical gap={24} className="mx-auto! w-full max-w-5xl px-4! py-12! md:px-6!">
       <Flex vertical gap={12}>
         {breadcrumb && breadcrumb.length > 0 ? (
           <Breadcrumb

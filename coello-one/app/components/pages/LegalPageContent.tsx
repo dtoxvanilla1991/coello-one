@@ -11,77 +11,91 @@ type LegalPageContentProps = {
 
 export default function LegalPageContent({ copy }: LegalPageContentProps) {
   return (
-    <Flex vertical gap={24} className="mx-auto w-full max-w-5xl px-4 py-10 md:px-8">
-      <Card className="border-gray-200 bg-white/80 backdrop-blur">
-        <Flex vertical gap={12}>
-          <Text className="text-xs font-semibold tracking-[0.3em] text-gray-500 uppercase">
+    <Flex vertical className="mx-auto! w-full max-w-6xl px-4! py-8! sm:px-6! md:px-8! md:py-14!">
+      <Flex vertical gap={20} className="rounded-2xl bg-gray-950 px-6! py-10! md:px-12! md:py-14!">
+        <Flex vertical gap={12} className="max-w-3xl">
+          <Text className="text-xs font-semibold tracking-[0.2em] text-gray-300! uppercase">
             {copy.hero.updated}
           </Text>
-          <Title level={1} className="mb-0! text-3xl md:text-4xl!">
+          <Title level={1} className="mb-0! text-4xl! leading-tight! text-white! md:text-5xl!">
             {copy.hero.title}
           </Title>
-          <Paragraph className="mb-0! text-base text-gray-600 md:text-lg">
+          <Paragraph className="mb-0! max-w-2xl text-base leading-7 text-gray-200! md:text-lg">
             {copy.hero.subtitle}
           </Paragraph>
-          <Flex vertical gap={4} className="mt-2" role="list">
-            {copy.hero.summary.map((item) => (
-              <div key={item} role="listitem">
-                <Paragraph className="mb-0! text-sm text-gray-600 md:text-base">{item}</Paragraph>
-              </div>
-            ))}
-          </Flex>
         </Flex>
-      </Card>
+        <Flex vertical gap={10} className="border-t border-white/20 pt-6!" role="list">
+          {copy.hero.summary.map((item) => (
+            <div key={item} role="listitem">
+              <Paragraph className="mb-0! text-sm leading-6 text-gray-200! md:text-base">
+                {item}
+              </Paragraph>
+            </div>
+          ))}
+        </Flex>
+      </Flex>
 
-      {copy.sections.map((section) => (
-        <Card key={section.id} className="border-gray-200">
-          <Flex vertical gap={12}>
-            <Title level={3} className="mb-0! text-2xl md:text-3xl!">
+      <Flex vertical className="mt-4! md:mt-8!">
+        {copy.sections.map((section) => (
+          <Flex
+            key={section.id}
+            vertical
+            gap={16}
+            className="border-b border-gray-200 px-2! py-8! md:flex-row! md:gap-12 md:px-4! md:py-10!"
+          >
+            <Title
+              level={2}
+              className="mb-0! text-xl! leading-snug! md:w-1/3 md:shrink-0 md:text-2xl!"
+            >
               {section.title}
             </Title>
-            {section.paragraphs.map((paragraph) => (
-              <Paragraph key={paragraph} className="mb-0! text-sm text-gray-600 md:text-base">
-                {paragraph}
-              </Paragraph>
-            ))}
-            {section.listItems && section.listItems.length > 0 ? (
-              <Flex vertical gap={8} className="mt-2">
-                {section.listTitle ? (
-                  <Text className="text-xs font-semibold tracking-[0.25em] text-gray-500 uppercase">
-                    {section.listTitle}
-                  </Text>
-                ) : null}
-                <Flex vertical className="bg-gray-50" role="list">
-                  {section.listItems.map((item) => (
-                    <div key={item.title} className="px-4 py-3" role="listitem">
-                      <Flex vertical gap={4}>
-                        <Text className="text-sm font-semibold text-gray-900">{item.title}</Text>
-                        <Paragraph className="mb-0! text-sm text-gray-600 md:text-base">
-                          {item.description}
-                        </Paragraph>
-                      </Flex>
-                    </div>
-                  ))}
+            <Flex vertical gap={16} className="max-w-2xl min-w-0 flex-1">
+              {section.paragraphs.map((paragraph) => (
+                <Paragraph key={paragraph} className="mb-0! text-base leading-7 text-gray-700!">
+                  {paragraph}
+                </Paragraph>
+              ))}
+              {section.listItems && section.listItems.length > 0 ? (
+                <Flex vertical gap={8}>
+                  {section.listTitle ? (
+                    <Text className="text-xs font-semibold tracking-[0.2em] text-gray-600! uppercase">
+                      {section.listTitle}
+                    </Text>
+                  ) : null}
+                  <Flex vertical className="rounded-xl bg-gray-50" role="list">
+                    {section.listItems.map((item) => (
+                      <div key={item.title} className="px-5 py-4" role="listitem">
+                        <Flex vertical gap={4}>
+                          <Text className="text-base font-semibold text-gray-900!">
+                            {item.title}
+                          </Text>
+                          <Paragraph className="mb-0! text-sm leading-6 text-gray-700! md:text-base">
+                            {item.description}
+                          </Paragraph>
+                        </Flex>
+                      </div>
+                    ))}
+                  </Flex>
                 </Flex>
-              </Flex>
-            ) : null}
+              ) : null}
+            </Flex>
           </Flex>
-        </Card>
-      ))}
+        ))}
+      </Flex>
 
-      <Card className="border-gray-200 bg-gray-50">
-        <Flex vertical gap={12}>
-          <Title level={4} className="mb-0! text-xl">
+      <Card className="mt-8! border-gray-200 bg-gray-50 md:mt-10!">
+        <Flex vertical gap={12} className="max-w-2xl">
+          <Title level={2} className="mb-0! text-xl! md:text-2xl!">
             {copy.contact.title}
           </Title>
-          <Paragraph className="mb-0! text-base text-gray-600">
+          <Paragraph className="mb-0! text-base leading-7 text-gray-700!">
             {copy.contact.description}
           </Paragraph>
           <Flex vertical role="list">
             {copy.contact.channels.map((channel, index) => (
               <div key={channel.label} role="listitem">
-                <Flex vertical gap={4} className="w-full py-3">
-                  <Text className="text-xs font-semibold tracking-[0.3em] text-gray-500 uppercase">
+                <Flex vertical gap={4} className="w-full py-3!">
+                  <Text className="text-xs font-semibold tracking-[0.2em] text-gray-600! uppercase">
                     {channel.label}
                   </Text>
                   {channel.href ? (
@@ -89,7 +103,7 @@ export default function LegalPageContent({ copy }: LegalPageContentProps) {
                       {channel.value}
                     </Link>
                   ) : (
-                    <Text className="text-base font-semibold text-gray-900">{channel.value}</Text>
+                    <Text className="text-base font-semibold text-gray-900!">{channel.value}</Text>
                   )}
                 </Flex>
                 {index < copy.contact.channels.length - 1 && <Divider className="my-0" />}
