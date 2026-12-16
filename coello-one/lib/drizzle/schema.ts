@@ -7,6 +7,7 @@ import {
   int,
   mysqlEnum,
   mysqlTable,
+  primaryKey,
   serial,
   text,
   timestamp,
@@ -102,7 +103,7 @@ export const checkoutAttemptItems = mysqlTable(
     quantity: int("quantity", { unsigned: true }).notNull(),
   },
   (table) => [
-    uniqueIndex("checkout_attempt_items_unique").on(table.attemptId, table.inventoryItemId),
+    primaryKey({ columns: [table.attemptId, table.inventoryItemId] }),
     check("checkout_attempt_items_quantity_check", sql`${table.quantity} > 0`),
   ],
 );

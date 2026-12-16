@@ -15,17 +15,16 @@ const requiredValue = (env: Record<string, string | undefined>, key: string) => 
   return value;
 };
 
-export const getStagingDatabaseConfig = (
-  env: Record<string, string | undefined> = process.env,
-): StagingDatabaseConfig => {
-  if (env.NODE_ENV === "production") {
-    throw new Error("The staging database check cannot run in production.");
-  }
+type StagingDatabaseTarget = Pick<
+  StagingDatabaseConfig,
+  "hostname" | "port" | "database" | "caCertificatePath"
+>;
 
-  if (env.STAGING_DB_CONFIRM !== "coello-staging-read-only") {
-    throw new Error(
-      "Set STAGING_DB_CONFIRM=coello-staging-read-only to explicitly enable this check.",
-    );
+const getStagingDatabaseTarget = (
+  env: Record<string, string | undefined>,
+): StagingDatabaseTarget => {
+  if (env.NODE_ENV === "production") {
+    throw new Error("Staging database operations cannot run in production.");
   }
 
   const hostname = requiredValue(env, "STAGING_DB_HOST");
@@ -47,8 +46,43 @@ export const getStagingDatabaseConfig = (
     hostname,
     port,
     database,
+    caCertificatePath: requiredValue(env, "STAGING_DB_CA_CERT"),
+  };
+};
+
+export const getStagingDatabaseConfig = (
+  env: Record<string, string | undefined> = process.env,
+): StagingDatabaseConfig => {
+  if (env.STAGING_DB_CONFIRM !== "coello-staging-read-only") {
+    throw new Error(
+      "Set STAGING_DB_CONFIRM=coello-staging-read-only to explicitly enable this check.",
+    );
+  }
+
+  return {
+    ...getStagingDatabaseTarget(env),
     username: requiredValue(env, "STAGING_DB_USER"),
     password: requiredValue(env, "STAGING_DB_PASSWORD"),
-    caCertificatePath: requiredValue(env, "STAGING_DB_CA_CERT"),
+  };
+};
+
+export const getStagingMigrationDatabaseConfig = (
+  env: Record<string, string | undefined> = process.env,
+): StagingDatabaseConfig => {
+  if (env.STAGING_MIGRATION_CONFIRM !== "apply-coello-staging-migrations") {
+    throw new Error(
+      "Set STAGING_MIGRATION_CONFIRM=apply-coello-staging-migrations to explicitly enable staging migrations.",
+    );
+  }
+
+  const username = requiredValue(env, "STAGING_ADMIN_USER");
+  if (username !== "doadmin") {
+    throw new Error("STAGING_ADMIN_USER must be doadmin for staging migrations.");
+  }
+
+  return {
+    ...getStagingDatabaseTarget(env),
+    username,
+    password: requiredValue(env, "STAGING_ADMIN_PASSWORD"),
   };
 };

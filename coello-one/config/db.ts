@@ -10,10 +10,10 @@ export const db = new SQL(
   isProduction
     ? {
         url: process.env.DB_URL_PROD!,
-        // Aiven requires SSL. Bun handles this via the URL usually,
-        // but explicit config ensures stability.
-        ssl: {
+        idleTimeout: 30,
+        tls: {
           rejectUnauthorized: true,
+          ...(process.env.DB_CA_CERT_PROD ? { ca: process.env.DB_CA_CERT_PROD } : {}),
         },
       }
     : {
