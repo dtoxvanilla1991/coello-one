@@ -28,9 +28,12 @@ import { BagItemsSection } from "./components/BagItemsSection";
 import { BagSummaryColumn } from "./components/BagSummaryColumn";
 import { BagEmptyState } from "./components/BagEmptyState";
 import { WishlistCallout } from "./components/WishlistCallout";
+import { CartStorageNotice } from "./CartStorageNotice";
+import { useCartStorageStatus } from "@/hooks/useCartStorageStatus";
 
 export function BagContent() {
   const items = useAtomValue(cartItemsAtom);
+  const cartStorageStatus = useCartStorageStatus();
   const subtotal = useAtomValue(cartSubtotalAtom);
   const shipping = useAtomValue(cartShippingAtom);
   const total = useAtomValue(cartTotalAtom);
@@ -137,6 +140,14 @@ export function BagContent() {
 
     router.push(checkoutRoute);
   };
+
+  if (cartStorageStatus !== "ready") {
+    return (
+      <Flex className="w-full px-4 pt-8 md:px-8">
+        <CartStorageNotice />
+      </Flex>
+    );
+  }
 
   return (
     <Flex vertical gap={24} className="w-full px-4 pt-8 pb-24 md:px-8">

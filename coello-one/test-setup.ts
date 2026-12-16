@@ -77,6 +77,7 @@ expect.extend(matchers);
 afterEach(() => {
   cleanup();
   resetNavigationMocks();
+  sessionStorage.clear();
 });
 
 // Next.js-specific props used by next/image that aren't valid on a plain img element

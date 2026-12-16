@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Flex, Tag, Typography } from "antd";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useSetAtom, useStore } from "jotai";
 import { z } from "zod";
-import { cartItemsAtom, clearCartAtom } from "@/store/cartStore";
+import { cartItemsAtom, cartRevisionAtom, clearCartAtom } from "@/store/cartStore";
+import { CartStorageNotice } from "@/components/bag/CartStorageNotice";
+import { useCartStorageStatus } from "@/hooks/useCartStorageStatus";
 import {
   checkoutCartFingerprint,
   finishStoredCheckoutAttempt,
@@ -64,7 +66,8 @@ export function ReturnOrderStatusClient({
 }: ReturnOrderStatusClientProps) {
   const [statusKey, setStatusKey] = useState<OrderDisplayState>(initialStatusKey);
   const [refreshError, setRefreshError] = useState(initialRefreshError);
-  const items = useAtomValue(cartItemsAtom);
+  const store = useStore();
+  const cartStorageStatus = useCartStorageStatus();
   const clearCart = useSetAtom(clearCartAtom);
 
   const statusCopy = returnCopy[statusKey];
@@ -74,14 +77,19 @@ export function ReturnOrderStatusClient({
   );
 
   useEffect(() => {
-    if (statusKey !== "success") return;
+    if (statusKey !== "success" || cartStorageStatus !== "ready") return;
     try {
-      const paidCart = finishStoredCheckoutAttempt(sessionId);
-      if (paidCart !== null && paidCart === checkoutCartFingerprint(items)) clearCart();
+      finishStoredCheckoutAttempt(sessionId, (paidCart) => {
+        const currentCart = checkoutCartFingerprint(
+          store.get(cartItemsAtom),
+          store.get(cartRevisionAtom),
+        );
+        if (paidCart === currentCart) clearCart();
+      });
     } catch (error) {
       console.error("Unable to clear the completed checkout attempt", error);
     }
-  }, [statusKey, sessionId, items, clearCart]);
+  }, [statusKey, sessionId, store, clearCart, cartStorageStatus]);
 
   useEffect(() => {
     if (!shouldPoll) {
@@ -151,6 +159,7 @@ export function ReturnOrderStatusClient({
 
   return (
     <Flex vertical gap={12}>
+      {statusKey === "success" && cartStorageStatus !== "ready" ? <CartStorageNotice /> : null}
       <Flex gap={12} align="center">
         <Tag color={STATUS_BADGE_COLOR[statusKey]}>{statusCopy.badge}</Tag>
         <Text className="text-xs text-gray-500">

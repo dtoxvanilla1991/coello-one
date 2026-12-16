@@ -16,6 +16,8 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { ProductDetailShell } from "@/components/product/ProductDetailShell";
 import { useInventoryAvailability } from "@/hooks/useInventoryAvailability";
 import { cartItemsAtom, cartVariantId, incrementCartAtom } from "@/store/cartStore";
+import { CartStorageNotice } from "@/components/bag/CartStorageNotice";
+import { useCartStorageStatus } from "@/hooks/useCartStorageStatus";
 import { MAX_CART_ITEM_QUANTITY } from "@config/cart";
 import type { Color, Gender, SizeGuideRow } from "./types";
 import { useTranslations } from "@/localization/useTranslations";
@@ -118,6 +120,7 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
   const searchParams = useSearchParams();
   const incrementCart = useSetAtom(incrementCartAtom);
   const cartItems = useAtomValue(cartItemsAtom);
+  const cartStorageStatus = useCartStorageStatus();
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const mainImageRef = useRef<HTMLDivElement | null>(null);
   const screens = useBreakpoint();
@@ -132,6 +135,7 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
     size: selectedSize,
   });
   const atCartLimit =
+    cartStorageStatus === "ready" &&
     (cartItems.find((item) => item.id === selectedCartId)?.quantity ?? 0) >= MAX_CART_ITEM_QUANTITY;
   const availability = useInventoryAvailability({
     product: productNameSlug,
@@ -516,6 +520,7 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
               )}
             </Flex>
 
+            <CartStorageNotice />
             <Button
               type="link"
               size="small"
@@ -532,7 +537,9 @@ const OneSleeveClassic: React.FC<OneSleeveClassicProps> = ({ productData }) => {
               icon={<ShoppingCartOutlined aria-hidden="true" />}
               className="min-h-11! w-full bg-black text-white uppercase hover:bg-gray-800"
               onClick={handleAddToBag}
-              disabled={availability === "unavailable" || atCartLimit}
+              disabled={
+                availability === "unavailable" || atCartLimit || cartStorageStatus !== "ready"
+              }
             >
               {classicCopy.addToBag}
             </Button>

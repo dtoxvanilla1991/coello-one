@@ -1,8 +1,10 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import { createStore } from "jotai";
 import {
   addCartItemAtom,
   cartItemsAtom,
+  cartRevisionAtom,
+  cartStorageStatusAtom,
   removeCartItemAtom,
   updateCartItemQuantityAtom,
 } from "./cartStore";
@@ -58,5 +60,42 @@ describe("cart variant identity", () => {
     store.set(updateCartItemQuantityAtom, { id, quantity: 98 });
     expect(store.set(addCartItemAtom, item)).toBe(true);
     expect(store.get(cartItemsAtom).map((current) => current.quantity)).toEqual([99, 1]);
+  });
+
+  it("restores the same-tab bag and revision, including when an item is added before mount", () => {
+    const item = {
+      productSlug: "one-sleeve",
+      name: "Test product",
+      image: "/test.png",
+      price: 20,
+      fit: "male" as const,
+      color: "black",
+      size: "M",
+    };
+    const original = createStore();
+    original.set(addCartItemAtom, item);
+    const revision = original.get(cartRevisionAtom);
+    const restored = createStore();
+    const unsubscribe = restored.sub(cartItemsAtom, () => {});
+    expect(restored.get(cartItemsAtom)[0].quantity).toBe(1);
+    expect(restored.get(cartRevisionAtom)).toBe(revision);
+    unsubscribe();
+
+    const beforeMount = createStore();
+    beforeMount.set(addCartItemAtom, item);
+    expect(beforeMount.get(cartItemsAtom)[0].quantity).toBe(2);
+    expect(beforeMount.get(cartRevisionAtom)).not.toBe(revision);
+  });
+
+  it("does not overwrite a corrupt saved bag", () => {
+    const error = spyOn(console, "error").mockImplementation(() => {});
+    sessionStorage.setItem("coello.cart.v1", "invalid");
+    const store = createStore();
+    const unsubscribe = store.sub(cartItemsAtom, () => {});
+    expect(store.get(cartStorageStatusAtom)).toBe("error");
+    expect(() => store.set(cartItemsAtom, [])).toThrow("Saved bag storage is unavailable");
+    expect(sessionStorage.getItem("coello.cart.v1")).toBe("invalid");
+    unsubscribe();
+    error.mockRestore();
   });
 });

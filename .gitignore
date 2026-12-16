@@ -8,6 +8,7 @@
 /docs/
 
 # Local credentials and environment configuration
+/Coello-private/
 .env*
 *.key
 *.pem

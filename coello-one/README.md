@@ -1,16 +1,16 @@
 # Coello One (Monorepo) 🗺️
 
-The Coello One monorepo powers the one-sleeve apparel experience across a **Next.js frontend** (Bun runtime) and a **Flask backend**. This document is the **single source of truth** for every AI assistant and contributor—keep it open while working and treat every section as mandatory.
+The Coello One monorepo powers the one-sleeve apparel experience with a **Next.js storefront and server** (Bun runtime) and a separate **Flask service**. Both are intended for production; the current Flask implementation is a local stock prototype, not a production-ready operations backend. This document is the **single source of truth** for every AI assistant and contributor—keep it open while working and treat every section as mandatory.
 
 ---
 
 ## Repository Overview
 
-| Area          | Path                                       | Notes                                        |
-| ------------- | ------------------------------------------ | -------------------------------------------- |
-| Frontend      | `coello-one/`                              | Next.js App Router (React 19) running on Bun |
-| Backend       | `flask-server/`                            | Flask API + CLI utilities                    |
-| Shared Config | `config/`, `scripts/`, `app/localization/` | Centralized data, tooling, and translations  |
+| Area            | Path                                       | Notes                                                                 |
+| --------------- | ------------------------------------------ | --------------------------------------------------------------------- |
+| Application     | `coello-one/`                              | Next.js storefront and commerce server on Bun                         |
+| Stock prototype | `flask-server/`                            | Separate Flask/SQLite API + CLI utilities; not the checkout authority |
+| Shared Config   | `config/`, `scripts/`, `app/localization/` | Centralized data, tooling, and translations                           |
 
 Always `cd` into the correct directory before running commands. Frontend scripts assume Bun; backend scripts assume Python/Make.
 
@@ -23,7 +23,7 @@ Always `cd` into the correct directory before running commands. Frontend scripts
 - **State:** Jotai atoms (`store/`)
 - **Forms:** React Hook Form + Zod
 - **Package Manager:** Bun; see [`package.json`](package.json) and CI for version requirements.
-- **Backend:** Flask (Python 3.11)
+- **Flask:** Python 3.11; the existing prototype is not production-ready. Checkout currently uses the Next.js server and MySQL.
 
 Match these versions when referencing documentation or adding integrations.
 
@@ -73,6 +73,8 @@ For a development MySQL server using a private CA, set `DB_CA_CERT_DEV` to the C
 
 For Drizzle Kit against that server, use individual `DB_*_DEV` connection settings rather than `DB_URL_DEV`, and set `NODE_EXTRA_CA_CERTS` to the same certificate path **before starting** the CLI. Drizzle uses verified TLS; Node adds that certificate to its usual trusted CAs. Inspect command output as well as the exit code: the installed Drizzle Kit returned exit code zero for a failed TLS connection during local verification. Do not treat that result as a successful migration.
 
+For a DigitalOcean staging database, do not put remote connection details in `DB_*_DEV` or run existing database integration tests against it; those paths are intentionally local-only. After creating a separate `coello_staging` database, store its connection settings in the ignored `.env.staging.local` file using `STAGING_DB_CONFIRM=coello-staging-read-only`, `STAGING_DB_HOST`, `STAGING_DB_PORT`, `STAGING_DB_NAME=coello_staging`, `STAGING_DB_USER`, `STAGING_DB_PASSWORD`, and `STAGING_DB_CA_CERT`. The CA path is resolved from the `coello-one/` working directory. Run `bun --no-env-file --env-file=.env.staging.local scripts/checkStagingDatabase.ts` from `coello-one/` for a read-only `SELECT DATABASE()` check with verified TLS. This command does not apply migrations or validate checkout behavior.
+
 To verify webhook transaction rollback against MySQL, apply the migrations to an isolated local database named `coello_test`, configure its development credentials and TLS, then run `WEBHOOK_DB_TESTS=1 bun scripts/testFile.ts persistStripeEvent.integration.test.ts`. The test refuses production and non-local database configurations.
 
 With the same isolated database, `WEBHOOK_DB_TESTS=1 bun scripts/testFile.ts route.integration.test.ts` checks synthetic signed webhook requests, signature rejection, duplicate delivery, and order-status persistence. This is not a test of delivery from Stripe.
@@ -88,6 +90,8 @@ Test-mode checkout creates transactional stock holds and settles paid or expired
 To exercise the real Stripe test API without taking payment, set `STRIPE_TEST_API_TESTS=1` and run `bun scripts/testFile.ts checkoutAttempt.stripe.integration.test.ts` with the isolated database and test key configured. The test creates and expires a synthetic session before reconciling its hold. Run the signed webhook integration tests separately from the checkout-cart integration test because the latter mocks the Stripe client process-wide.
 
 For a bound test checkout, changing the delivery address closes its Stripe session and reconciles the reservation before allowing a new attempt. A completed payment opens order status instead; pending or uncertain states remain blocked and retain their hold. An unbound attempt or a failed session initialization still requires recovery or support.
+
+The bag and checkout attempt persist in the current tab's session storage across reloads. They are not shared across independently opened tabs or guaranteed to survive closing the tab. A confirmed payment clears only the unchanged bag revision; if storage fails, checkout is blocked and the saved attempt is retained for investigation. Browser storage contains product selections, not the delivery address.
 
 For an existing **test-only** inventory item, apply the inventory-adjustments migration and run `bun scripts/adjust-test-inventory.ts <item-id> <expected-on-hand> <new-on-hand> <operator> "<reason>"`. The command refuses production and non-local databases, rejects stale counts and quantities below reserved stock, and records the change and reason in the same transaction. Use a non-sensitive operator label and reason. This command is not an authenticated or production-ready stock-management system. With an isolated migrated test database, run `INVENTORY_DB_TESTS=1 bun scripts/testFile.ts adjust-test-inventory.integration.test.ts` to test concurrent adjustments.
 

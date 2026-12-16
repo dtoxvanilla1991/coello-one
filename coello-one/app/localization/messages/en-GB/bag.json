@@ -3,6 +3,11 @@
     "title": "Bag | Coello",
     "description": "Review your bag, adjust quantities, and checkout securely."
   },
+  "storage": {
+    "loading": "Restoring your bag…",
+    "error": "Your saved bag is unavailable. Contact support before placing an order.",
+    "support": "Contact support"
+  },
   "shippingStatus": {
     "qualifiedCopy": "You have qualified for free standard delivery",
     "progressCopy": "Add {amount} more for free standard delivery",

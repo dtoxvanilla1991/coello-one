@@ -6,10 +6,17 @@ import { Alert, Button, Card, Flex, Spin, Typography } from "antd";
 import { useAtomValue } from "jotai";
 import { useRouter } from "next/navigation";
 import { CheckoutForm } from "@/components/CheckoutForm";
+import { CartStorageNotice } from "@/components/bag/CartStorageNotice";
 import { DeliveryAddressForm } from "@/components/checkout/DeliveryAddressForm";
 import { useTranslations } from "@/localization/useTranslations";
 import { useLocalePath } from "@/hooks/useLocalePath";
-import { cartItemsAtom, cartShippingAtom, cartSubtotalAtom } from "@/store/cartStore";
+import { useCartStorageStatus } from "@/hooks/useCartStorageStatus";
+import {
+  cartItemsAtom,
+  cartRevisionAtom,
+  cartShippingAtom,
+  cartSubtotalAtom,
+} from "@/store/cartStore";
 import {
   bindStoredCheckoutAttempt,
   checkoutCartFingerprint,
@@ -73,6 +80,8 @@ export function EmbeddedCheckoutExperience() {
   const router = useRouter();
   const withLocalePath = useLocalePath();
   const items = useAtomValue(cartItemsAtom);
+  const cartRevision = useAtomValue(cartRevisionAtom);
+  const cartStorageStatus = useCartStorageStatus();
   const subtotal = useAtomValue(cartSubtotalAtom);
   const shipping = useAtomValue(cartShippingAtom);
   const [deliveryAddress, setDeliveryAddress] = useState<DeliveryAddress | null>(null);
@@ -185,7 +194,7 @@ export function EmbeddedCheckoutExperience() {
 
   const handleStartPayment = () => {
     try {
-      const key = reuseCheckoutAttempt(checkoutCartFingerprint(items));
+      const key = reuseCheckoutAttempt(checkoutCartFingerprint(items, cartRevision));
       setStorageError(false);
       setCheckoutRequest((current) => current ?? { body: requestBody, key });
     } catch (error) {
@@ -239,6 +248,14 @@ export function EmbeddedCheckoutExperience() {
         ? embedded.bagChanged
         : embedded.error;
   const shouldRenderCheckout = Boolean(clientSecret && !isLoading && !errorKind);
+
+  if (cartStorageStatus !== "ready") {
+    return (
+      <Flex className="min-h-screen bg-white px-4! py-8! md:px-10!">
+        <CartStorageNotice />
+      </Flex>
+    );
+  }
 
   if (items.length === 0) {
     return (

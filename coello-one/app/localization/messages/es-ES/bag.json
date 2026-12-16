@@ -3,6 +3,11 @@
     "title": "Bolsa | Coello",
     "description": "Revisa tu bolsa, ajusta cantidades y paga con seguridad."
   },
+  "storage": {
+    "loading": "Restaurando tu bolsa…",
+    "error": "Tu bolsa guardada no está disponible. Contacta con atención al cliente antes de realizar un pedido.",
+    "support": "Contactar con atención al cliente"
+  },
   "shippingStatus": {
     "qualifiedCopy": "Has conseguido envío estándar gratis",
     "progressCopy": "Añade {amount} más para envío estándar gratis",

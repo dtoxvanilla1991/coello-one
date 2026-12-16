@@ -9,6 +9,8 @@ import { useInventoryAvailability } from "@/hooks/useInventoryAvailability";
 import { useTranslations } from "@/localization/useTranslations";
 import { formatMessage } from "@/localization/formatMessage";
 import { cartItemsAtom, cartVariantId, incrementCartAtom } from "@/store/cartStore";
+import { CartStorageNotice } from "@/components/bag/CartStorageNotice";
+import { useCartStorageStatus } from "@/hooks/useCartStorageStatus";
 import { MAX_CART_ITEM_QUANTITY } from "@config/cart";
 import { trackEvent } from "@/utils/trackEvent";
 import {
@@ -30,6 +32,7 @@ const currencyFormatter = new Intl.NumberFormat("en-GB", {
 export default function ResistanceBands() {
   const incrementCart = useSetAtom(incrementCartAtom);
   const cartItems = useAtomValue(cartItemsAtom);
+  const cartStorageStatus = useCartStorageStatus();
   const formattedPrice = useMemo(() => currencyFormatter.format(RESISTANCE_BANDS_PRICE_GBP), []);
   const productCopy = useTranslations("product");
   const copy = productCopy.resistanceBands;
@@ -40,6 +43,7 @@ export default function ResistanceBands() {
     size: RESISTANCE_BANDS_DEFAULT_SIZE,
   });
   const atCartLimit =
+    cartStorageStatus === "ready" &&
     (cartItems.find((item) => item.id === cartId)?.quantity ?? 0) >= MAX_CART_ITEM_QUANTITY;
   const availability = useInventoryAvailability({
     product: RESISTANCE_BANDS_SLUG,
@@ -118,12 +122,15 @@ export default function ResistanceBands() {
                 {formatMessage(productCopy.cartLimit, { quantity: MAX_CART_ITEM_QUANTITY })}
               </Text>
             )}
+            <CartStorageNotice />
             <Button
               type="primary"
               size="large"
               className="w-full bg-black text-white uppercase hover:bg-gray-800"
               onClick={handleAddToBag}
-              disabled={availability === "unavailable" || atCartLimit}
+              disabled={
+                availability === "unavailable" || atCartLimit || cartStorageStatus !== "ready"
+              }
               data-analytics-id="resistance-bands-add-to-bag"
             >
               {copy.addToBag}

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Flex } from "antd";
+import { ArrowRightOutlined } from "@ant-design/icons";
 import { DataItem } from "./TabsComponent";
 import type { FC } from "react";
 import Link from "next/link";
@@ -32,14 +33,15 @@ const TabsContent: FC<TabsContentProps> = ({ data }) => {
           )}
           <Link
             href={item.href}
-            className={`block! px-4 py-3 text-center font-medium uppercase focus-visible:outline-2! focus-visible:outline-offset-2! focus-visible:outline-black! ${
+            className={`font-medium uppercase focus-visible:outline-2! focus-visible:outline-offset-2! focus-visible:outline-black! ${
               item.image
-                ? "absolute right-4 bottom-4 left-4 bg-white! text-black!"
-                : "bg-black! text-white!"
+                ? "absolute right-4 bottom-4 left-4 block! bg-white! px-4 py-3 text-center text-black!"
+                : "flex! min-h-11 items-center justify-between gap-4 text-left text-sm text-black! hover:underline"
             }`}
             onClick={() => setCollapsed(true)}
           >
             {item.ctaLabel}
+            {!item.image && <ArrowRightOutlined aria-hidden="true" />}
           </Link>
         </div>
       ))}

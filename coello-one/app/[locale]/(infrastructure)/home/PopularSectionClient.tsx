@@ -124,14 +124,14 @@ export default function PopularSectionClient({ products, cache }: PopularSection
       <Title level={3} className="mb-0! text-white! uppercase" id="popular-section-title">
         {copy.title}
       </Title>
-      <Space size={16}>
+      <Space size={8} wrap className="pr-4">
         {availableCollections.map((collection) => {
           const isActive = activeKey === collection.key;
 
           return (
             <Button
               key={collection.key}
-              className={`px-6! uppercase transition-colors ${
+              className={`h-11! px-3! uppercase transition-colors ${
                 isActive
                   ? "bg-white! text-black! hover:bg-white! hover:text-black!"
                   : "bg-transparent! text-white/60! hover:bg-white/10! hover:text-white!"

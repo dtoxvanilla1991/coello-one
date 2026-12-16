@@ -8,8 +8,9 @@ const storedAttemptSchema = z.object({
   sessionId: z.string().min(1).optional(),
 });
 
-export function checkoutCartFingerprint(items: CartItem[]): string {
-  return JSON.stringify(
+export function checkoutCartFingerprint(items: CartItem[], revision: string): string {
+  return JSON.stringify([
+    revision,
     items.map((item) => [
       item.productSlug,
       item.fit,
@@ -18,7 +19,7 @@ export function checkoutCartFingerprint(items: CartItem[]): string {
       item.quantity,
       Math.round(item.price * 100),
     ]),
-  );
+  ]);
 }
 
 function readAttempt() {
@@ -42,11 +43,15 @@ export function bindStoredCheckoutAttempt(key: string, sessionId: string): void 
   sessionStorage.setItem(storageKey, JSON.stringify({ ...attempt, sessionId }));
 }
 
-export function finishStoredCheckoutAttempt(sessionId: string): string | null {
+export function finishStoredCheckoutAttempt(
+  sessionId: string,
+  beforeRemoval: (cart: string) => void,
+): boolean {
   const attempt = readAttempt();
-  if (!attempt || attempt.sessionId !== sessionId) return null;
+  if (!attempt || attempt.sessionId !== sessionId) return false;
+  beforeRemoval(attempt.cart);
   sessionStorage.removeItem(storageKey);
-  return attempt.cart;
+  return true;
 }
 
 export function discardExpiredCheckoutAttempt(key: string): void {

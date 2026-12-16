@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { createStore, Provider } from "jotai";
-import { cartItemsAtom } from "@/store/cartStore";
+import {
+  cartItemsAtom,
+  cartRevisionAtom,
+  cartStorageStatusAtom,
+  cartVariantId,
+} from "@/store/cartStore";
 import {
   bindStoredCheckoutAttempt,
   checkoutCartFingerprint,
@@ -21,7 +26,7 @@ describe("ReturnOrderStatusClient", () => {
   it("clears only the unchanged bag associated with a confirmed payment", async () => {
     const store = createStore();
     const item = {
-      id: "test",
+      id: cartVariantId({ productSlug: "top", fit: "male", color: "Gray", size: "M" }),
       productSlug: "top",
       name: "Top",
       image: "/top.png",
@@ -32,7 +37,7 @@ describe("ReturnOrderStatusClient", () => {
       fit: "male" as const,
     };
     store.set(cartItemsAtom, [item]);
-    const key = reuseCheckoutAttempt(checkoutCartFingerprint([item]));
+    const key = reuseCheckoutAttempt(checkoutCartFingerprint([item], store.get(cartRevisionAtom)));
     bindStoredCheckoutAttempt(key, "cs_test_paid");
     render(
       <Provider store={store}>
@@ -51,7 +56,7 @@ describe("ReturnOrderStatusClient", () => {
   it("preserves a bag changed after the confirmed payment", async () => {
     const store = createStore();
     const item = {
-      id: "test",
+      id: cartVariantId({ productSlug: "top", fit: "male", color: "Gray", size: "M" }),
       productSlug: "top",
       name: "Top",
       image: "/top.png",
@@ -61,7 +66,8 @@ describe("ReturnOrderStatusClient", () => {
       color: "Gray",
       fit: "male" as const,
     };
-    const key = reuseCheckoutAttempt(checkoutCartFingerprint([item]));
+    store.set(cartItemsAtom, [item]);
+    const key = reuseCheckoutAttempt(checkoutCartFingerprint([item], store.get(cartRevisionAtom)));
     bindStoredCheckoutAttempt(key, "cs_test_paid");
     store.set(cartItemsAtom, [{ ...item, quantity: 2 }]);
     render(
@@ -76,6 +82,109 @@ describe("ReturnOrderStatusClient", () => {
     );
     await waitFor(() => expect(reuseCheckoutAttempt("new bag")).not.toBe(key));
     expect(store.get(cartItemsAtom)[0].quantity).toBe(2);
+  });
+
+  it("clears a paid bag after a reload and preserves a bag edited back to the same contents", async () => {
+    const item = {
+      id: cartVariantId({ productSlug: "top", fit: "male", color: "Gray", size: "M" }),
+      productSlug: "top",
+      name: "Top",
+      image: "/top.png",
+      price: 45,
+      quantity: 1,
+      size: "M",
+      color: "Gray",
+      fit: "male" as const,
+    };
+    const original = createStore();
+    original.set(cartItemsAtom, [item]);
+    const key = reuseCheckoutAttempt(
+      checkoutCartFingerprint([item], original.get(cartRevisionAtom)),
+    );
+    bindStoredCheckoutAttempt(key, "cs_test_paid");
+    const reloaded = createStore();
+    const first = render(
+      <Provider store={reloaded}>
+        <ReturnOrderStatusClient
+          sessionId="cs_test_paid"
+          initialStatusKey="success"
+          initialRefreshError={false}
+          returnCopy={copy}
+        />
+      </Provider>,
+    );
+    await waitFor(() => expect(reloaded.get(cartStorageStatusAtom)).toBe("ready"));
+    await waitFor(() => expect(reloaded.get(cartItemsAtom)).toHaveLength(0));
+    first.unmount();
+
+    original.set(cartItemsAtom, [item]);
+    const secondKey = reuseCheckoutAttempt(
+      checkoutCartFingerprint([item], original.get(cartRevisionAtom)),
+    );
+    bindStoredCheckoutAttempt(secondKey, "cs_test_second");
+    original.set(cartItemsAtom, [{ ...item, quantity: 2 }]);
+    original.set(cartItemsAtom, [item]);
+    render(
+      <Provider store={original}>
+        <ReturnOrderStatusClient
+          sessionId="cs_test_second"
+          initialStatusKey="success"
+          initialRefreshError={false}
+          returnCopy={copy}
+        />
+      </Provider>,
+    );
+    await waitFor(() => expect(reuseCheckoutAttempt("new bag")).not.toBe(secondKey));
+    expect(original.get(cartItemsAtom)).toEqual([item]);
+  });
+
+  it("retains the paid attempt and bag when persisting the cleared bag fails", async () => {
+    const item = {
+      id: cartVariantId({ productSlug: "top", fit: "male", color: "Gray", size: "M" }),
+      productSlug: "top",
+      name: "Top",
+      image: "/top.png",
+      price: 45,
+      quantity: 1,
+      size: "M",
+      color: "Gray",
+      fit: "male" as const,
+    };
+    const store = createStore();
+    store.set(cartItemsAtom, [item]);
+    const key = reuseCheckoutAttempt(checkoutCartFingerprint([item], store.get(cartRevisionAtom)));
+    bindStoredCheckoutAttempt(key, "cs_test_paid");
+    spyOn(console, "error").mockImplementation(() => {});
+    const descriptor = Object.getOwnPropertyDescriptor(window, "sessionStorage");
+    const storage = window.sessionStorage;
+    Object.defineProperty(window, "sessionStorage", {
+      configurable: true,
+      value: {
+        getItem: storage.getItem.bind(storage),
+        removeItem: storage.removeItem.bind(storage),
+        setItem: () => {
+          throw new Error("storage unavailable");
+        },
+      },
+    });
+    try {
+      render(
+        <Provider store={store}>
+          <ReturnOrderStatusClient
+            sessionId="cs_test_paid"
+            initialStatusKey="success"
+            initialRefreshError={false}
+            returnCopy={copy}
+          />
+        </Provider>,
+      );
+      await waitFor(() => expect(store.get(cartStorageStatusAtom)).toBe("error"));
+      expect(store.get(cartItemsAtom)).toEqual([item]);
+      expect(reuseCheckoutAttempt("bag")).toBe(key);
+      expect(screen.getByText(/your saved bag is unavailable/i)).toBeTruthy();
+    } finally {
+      if (descriptor) Object.defineProperty(window, "sessionStorage", descriptor);
+    }
   });
 
   it("shows a server lookup failure while waiting for a refresh", () => {

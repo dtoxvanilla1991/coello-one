@@ -12,6 +12,7 @@ import { NavbarSearch } from "../NavbarSearch";
 import { useAtom, useAtomValue } from "jotai";
 import { siderCollapsedAtom } from "@/store/siderStore";
 import { cartCountAtom } from "@/store/cartStore";
+import { useCartStorageStatus } from "@/hooks/useCartStorageStatus";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { buildLocaleRoute } from "@config/routes";
@@ -23,6 +24,7 @@ const { Header } = Layout;
 export function Navbar() {
   const [collapsed, setCollapsed] = useAtom(siderCollapsedAtom);
   const cartCount = useAtomValue(cartCountAtom);
+  const cartStorageStatus = useCartStorageStatus();
 
   const [searchVisible, setSearchVisible] = useState<boolean>(false);
   const router = useRouter();
@@ -51,12 +53,12 @@ export function Navbar() {
         size="large"
         icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
         onClick={handleToggleSider}
-        className="text-lg"
+        className="h-11! min-w-11! shrink-0 text-lg"
         aria-label={navbarCopy.buttons.toggleMenu}
         aria-controls="navbar-navigation"
         aria-expanded={!collapsed}
       />
-      <Flex className={visibilityClass} justify="center" align="center">
+      <Flex className={`${visibilityClass} min-w-0`} justify="center" align="center">
         <Link href={homeHref} className="ml-2 block pt-1">
           <Image
             src="/coelloLogo.png"
@@ -68,9 +70,9 @@ export function Navbar() {
           />
         </Link>
       </Flex>
-      <Space size="middle" className="text-2xl">
+      <Space size={4} className="text-2xl">
         <Badge
-          count={cartCount}
+          count={cartStorageStatus === "ready" ? cartCount : 0}
           size="small"
           offset={[-6, 4]}
           className={`flex items-center ${visibilityClass}`}
@@ -80,7 +82,7 @@ export function Navbar() {
             type="text"
             size="large"
             icon={<ShoppingOutlined className="text-2xl" />}
-            className={visibilityClass}
+            className={`${visibilityClass} h-11! min-w-11!`}
             onClick={navigateToBag}
             aria-label={navbarCopy.buttons.viewBag}
           />
@@ -89,7 +91,7 @@ export function Navbar() {
           type="text"
           size="large"
           icon={<SearchOutlined className="text-2xl" />}
-          className={visibilityClass}
+          className={`${visibilityClass} h-11! min-w-11!`}
           onClick={toggleSearch}
           aria-label={navbarCopy.buttons.openSearch}
         />
