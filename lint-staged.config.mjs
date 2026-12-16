@@ -3,15 +3,6 @@ import { relative } from "node:path";
 const frontendPattern = "coello-one/**/*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}";
 const backendPattern = "flask-server/**/*.py";
 
-const buildPrettierCommand = (files) => {
-  if (files.length === 0) {
-    return [];
-  }
-  const relativePaths = files.map((file) => relative("coello-one", file));
-  const quoted = relativePaths.map((file) => `"${file}"`).join(" ");
-  return `cd coello-one && bunx --bun prettier --config ./prettier.config.mjs --write ${quoted}`;
-};
-
 const buildBlackCommand = (files) => {
   if (files.length === 0) {
     return [];
@@ -24,6 +15,6 @@ const buildBlackCommand = (files) => {
 };
 
 export default {
-  [frontendPattern]: buildPrettierCommand,
+  [frontendPattern]: `sh -c 'cd coello-one && exec bunx --bun prettier --config ./prettier.config.mjs --write "$@"' --`,
   [backendPattern]: buildBlackCommand,
 };

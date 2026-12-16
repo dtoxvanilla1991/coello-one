@@ -92,6 +92,23 @@ describeStaging("staging checkout reservation and recovery", () => {
         await blocker`
           SELECT id FROM inventory_items WHERE product_id = ${productId} FOR UPDATE
         `;
+        const first = await db.reserve();
+        let contenderIds: number[];
+        try {
+          const second = await db.reserve();
+          try {
+            const [[firstId], [secondId]] = await Promise.all([
+              first<{ id: number }[]>`SELECT CONNECTION_ID() AS id`,
+              second<{ id: number }[]>`SELECT CONNECTION_ID() AS id`,
+            ]);
+            contenderIds = [Number(firstId.id), Number(secondId.id)].sort((a, b) => a - b);
+          } finally {
+            second.release();
+          }
+        } finally {
+          first.release();
+        }
+        expect(new Set(contenderIds).size).toBe(2);
         const pending = Promise.allSettled(
           attempts.map((id) => reserveCheckoutAttempt(id, cart, () => ({ mode: "payment" }))),
         );
@@ -104,14 +121,17 @@ describeStaging("staging checkout reservation and recovery", () => {
             `;
             waitingConnectionIds = new Set(
               processes
-                .filter((row) => row.info?.includes("FROM inventory_items i JOIN products p"))
+                .filter(
+                  (row) =>
+                    contenderIds.includes(Number(row.id)) &&
+                    row.info?.includes("FROM inventory_items i JOIN products p"),
+                )
                 .map((row) => Number(row.id)),
             );
             if (waitingConnectionIds.size === 2) break;
             await Bun.sleep(50);
           }
-          // Both service transactions must reach the locked stock row before release.
-          expect(waitingConnectionIds.size).toBe(2);
+          expect([...waitingConnectionIds].sort((a, b) => a - b)).toEqual(contenderIds);
         } finally {
           await blocker`ROLLBACK`.simple();
           competingReservations = await pending;
@@ -189,6 +209,10 @@ describeStaging("staging checkout reservation and recovery", () => {
           await db`DELETE FROM inventory_items WHERE product_id = ${product.id}`;
         }
         await db`DELETE FROM products WHERE slug = ${productSlug}`;
+        expect(await db`SELECT id FROM products WHERE slug = ${productSlug}`).toHaveLength(0);
+        for (const id of [...attempts, rollbackAttemptId]) {
+          expect(await db`SELECT id FROM checkout_attempts WHERE id = ${id}`).toHaveLength(0);
+        }
       } finally {
         await db.close({ timeout: 5 });
       }
