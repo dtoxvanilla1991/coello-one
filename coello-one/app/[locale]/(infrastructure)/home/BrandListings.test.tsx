@@ -3,13 +3,7 @@ import { describe, it, expect } from "bun:test";
 import BrandListings from "./BrandListings";
 
 describe("BrandListings", () => {
-  it("should render the brand listings", () => {
-    render(<BrandListings />);
-    const lists = screen.getAllByRole("list");
-    expect(lists.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it("should render the women's line listing", () => {
+  it("renders the women's line listing", () => {
     render(<BrandListings />);
     const womensHeading = screen.getByRole("heading", {
       level: 5,
@@ -19,7 +13,7 @@ describe("BrandListings", () => {
     expect(within(womensList).getByText("Women's Passion")).toBeTruthy();
   });
 
-  it("should render the men's line listing", () => {
+  it("renders the men's line listing", () => {
     render(<BrandListings />);
     const mensHeading = screen.getByRole("heading", {
       level: 5,

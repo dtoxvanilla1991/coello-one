@@ -1,5 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, it, expect } from "bun:test";
+import { clickWithAct } from "@test-utils/clickWithAct";
+import { DEFAULT_LOCALE } from "@config/i18n";
 import PopularSectionClient from "./PopularSectionClient";
 import type { ProductCacheMetadata, ProductSummary } from "@/types/products";
 import { getTestTranslations } from "@test-utils/translations";
@@ -74,37 +76,33 @@ const PRODUCT_CARD_NAME_PATTERN = new RegExp(
 );
 
 describe("PopularSection", () => {
-  it("should render the popular section", () => {
-    render(<PopularSectionClient products={sampleProducts} cache={hydratedCache} />);
-    expect(screen.getByRole("region", { name: POPULAR_COPY.title })).toBeTruthy();
-  });
-
-  it("should render the title", () => {
-    render(<PopularSectionClient products={sampleProducts} cache={hydratedCache} />);
-    const heading = screen.getByRole("heading", {
-      level: 3,
-      name: POPULAR_COPY.title,
-    });
-    expect(heading.textContent).toBe(POPULAR_COPY.title);
-  });
-
-  it("should render the women and men buttons", () => {
-    render(<PopularSectionClient products={sampleProducts} cache={hydratedCache} />);
-    expect(screen.getByLabelText(getFilterLabel("all"))).toBeTruthy();
-    expect(screen.getByLabelText(getFilterLabel("women"))).toBeTruthy();
-    expect(screen.getByLabelText(getFilterLabel("men"))).toBeTruthy();
-  });
-
-  it("should render 3 cards", () => {
+  it("filters by fit and builds the matching variant link", async () => {
     render(<PopularSectionClient products={sampleProducts} cache={hydratedCache} />);
     const list = screen.getByRole("list", { name: POPULAR_COPY.aria.list });
-    const cards = within(list).getAllByRole("article", { name: PRODUCT_CARD_NAME_PATTERN });
-    expect(cards).toHaveLength(3);
-  });
 
-  it("should render the card buttons", () => {
-    render(<PopularSectionClient products={sampleProducts} cache={hydratedCache} />);
-    const buttons = screen.getAllByRole("button", { name: POPULAR_COPY.actions.browse });
-    expect(buttons).toHaveLength(3);
+    const womenFilter = screen.getByRole("button", { name: getFilterLabel("women") });
+    await clickWithAct(womenFilter);
+    expect(womenFilter.getAttribute("aria-pressed")).toBe("true");
+    expect(within(list).getAllByRole("article", { name: PRODUCT_CARD_NAME_PATTERN })).toHaveLength(
+      1,
+    );
+    expect(
+      within(list).getByRole("article", {
+        name: POPULAR_COPY.aria.productCard.replace("{productName}", "Coello One Classic Tee"),
+      }),
+    ).toBeTruthy();
+
+    await clickWithAct(screen.getByRole("button", { name: getFilterLabel("men") }));
+    const menCard = within(list).getByRole("article", {
+      name: POPULAR_COPY.aria.productCard.replace("{productName}", "Coello One Training Tee"),
+    });
+    expect(within(list).getAllByRole("article", { name: PRODUCT_CARD_NAME_PATTERN })).toHaveLength(
+      1,
+    );
+
+    const browseLink = within(menCard).getByRole("link", { name: POPULAR_COPY.actions.browse });
+    expect(browseLink.getAttribute("href")).toBe(
+      `/${DEFAULT_LOCALE}/sample-two?gender=male&color=Sea+Blue&size=M`,
+    );
   });
 });

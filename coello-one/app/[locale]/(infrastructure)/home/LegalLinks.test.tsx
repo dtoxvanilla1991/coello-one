@@ -9,11 +9,6 @@ const LEGAL_ARIA_LABEL = LEGAL_COPY.navigation.ariaLabel;
 const EXPECTED_LINK_COUNT = LEGAL_COPY.navigation.links.length;
 
 describe("LegalLinks", () => {
-  it("should render the legal links", () => {
-    render(<LegalLinks />);
-    expect(screen.getByLabelText(LEGAL_ARIA_LABEL)).toBeTruthy();
-  });
-
   it("should render 4 links", () => {
     render(<LegalLinks />);
     const container = screen.getByLabelText(LEGAL_ARIA_LABEL);

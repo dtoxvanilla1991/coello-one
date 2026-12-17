@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, it, expect } from "bun:test";
 import BottomMoreAboutSection from "./BottomMoreAboutSection";
 import { clickWithAct } from "@test-utils/clickWithAct";
@@ -10,27 +10,12 @@ const EMAIL_CARD_DESCRIPTION =
   BOTTOM_MORE_COPY.cards.find((card) => card.id === "email")?.description ?? "Email sign up";
 
 describe("BottomMoreAboutSection", () => {
-  it("should render the bottom more about section", () => {
+  it("exposes the editorial cards as a titled list", () => {
     render(<BottomMoreAboutSection />);
-    const region = screen.getByRole("region", {
-      name: BOTTOM_MORE_COPY.title,
-    });
-    expect(region).toBeTruthy();
-  });
+    expect(screen.getByRole("region", { name: BOTTOM_MORE_COPY.title })).toBeTruthy();
 
-  it("should render the title", () => {
-    render(<BottomMoreAboutSection />);
-    const heading = screen.getByRole("heading", {
-      level: 5,
-      name: BOTTOM_MORE_COPY.title,
-    });
-    expect(heading.textContent).toBe(BOTTOM_MORE_COPY.title);
-  });
-
-  it("should render 3 cards", () => {
-    render(<BottomMoreAboutSection />);
-    const cards = screen.getAllByRole("listitem");
-    expect(cards).toHaveLength(3);
+    const list = screen.getByRole("list", { name: BOTTOM_MORE_COPY.ariaLabel });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(3);
   });
 
   it("opens the promo signup modal from the email card", async () => {

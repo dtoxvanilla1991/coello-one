@@ -26,12 +26,6 @@ describe("SalesBlock", () => {
     expect(screen.queryByText(/extra10|10% off/i)).toBeNull();
   });
 
-  it("should render the women and men buttons", () => {
-    renderSalesBlock();
-    expect(screen.getByRole("button", { name: copy.shopWomen })).toBeTruthy();
-    expect(screen.getByRole("button", { name: copy.shopMen })).toBeTruthy();
-  });
-
   it("navigates women CTA with normalized query", () => {
     renderSalesBlock();
 

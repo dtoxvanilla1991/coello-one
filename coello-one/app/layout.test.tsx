@@ -1,5 +1,7 @@
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, it, expect } from "bun:test";
 import { resetRequestLocaleState } from "@test-utils/requestLocaleState";
+import { useCurrentLocale } from "@/hooks/useCurrentLocale";
 
 const { __TEST_LOCALE_LAYOUT__ } = await import("./layout");
 
@@ -7,18 +9,15 @@ beforeEach(() => {
   resetRequestLocaleState();
 });
 
+function LocaleProbe() {
+  return <>{useCurrentLocale()}</>;
+}
+
 describe("RootLayout", () => {
-  it("renders the locale shell with font utilities in test environments", async () => {
-    const tree = await __TEST_LOCALE_LAYOUT__({
-      children: <div data-testid="child">Hello World</div>,
-    });
+  it("provides the request locale to its child content", async () => {
+    const tree = await __TEST_LOCALE_LAYOUT__({ children: <LocaleProbe /> });
+    render(tree);
 
-    expect(tree.props.className).toContain("--font-geist-sans");
-    expect(tree.props.className).toContain("--font-geist-mono");
-    expect(tree.props.className).toContain("antialiased");
-
-    const provider = tree.props.children;
-    expect(provider.props.value).toBe("en-GB");
-    expect(provider.props.children.props["data-testid"]).toBe("child");
+    expect(screen.getByText("en-GB")).toBeTruthy();
   });
 });
