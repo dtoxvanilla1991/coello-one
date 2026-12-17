@@ -34,6 +34,7 @@ describe("ReturnPageContent", () => {
       />,
     );
 
+    expect(screen.getByRole("heading", { name: "Payment status" })).toBeTruthy();
     expect(screen.getByText(returnCopy.success.body)).toBeTruthy();
     expect(screen.getByText(`${returnCopy.amountLabel}: £50.00`)).toBeTruthy();
   });

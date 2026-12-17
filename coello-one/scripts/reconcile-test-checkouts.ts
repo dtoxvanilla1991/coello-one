@@ -2,20 +2,10 @@ import { db } from "@config/db";
 import { bindCheckoutAttempt } from "@services/checkoutAttempt";
 import { findUnboundTestSession } from "@services/findUnboundTestSession";
 import { reconcileCheckoutAttempt } from "@services/reconcileCheckoutAttempt";
+import { getCheckoutReconciliationMode } from "@utils/checkoutReconciliationEnvironment";
 import { getStripeClient } from "@utils/stripe";
 
-const key = process.env.STRIPE_SECRET_KEY;
-if (
-  process.env.NODE_ENV === "production" ||
-  process.env.DB_NAME_DEV !== "coello_test" ||
-  !["127.0.0.1", "localhost"].includes(process.env.DB_HOST_DEV ?? "") ||
-  !key ||
-  (!key.startsWith("sk_test_") && !key.startsWith("rk_test_"))
-) {
-  throw new Error(
-    "Reconciliation requires the isolated local coello_test database and a Stripe test key.",
-  );
-}
+const mode = getCheckoutReconciliationMode(process.env);
 
 const stripe = getStripeClient();
 // TEST-WAIVER: CLI options and batch boundaries are exercised by the isolated integration test.
@@ -48,6 +38,13 @@ let failures = 0;
 let processed = 0;
 let hasMore = false;
 try {
+  if (mode === "staging-test") {
+    const [database] = await db<{ name: string | null }[]>`SELECT DATABASE() AS name`;
+    if (database?.name !== "coello_staging") {
+      throw new Error("Checkout reconciliation connected to an unexpected database.");
+    }
+  }
+
   const lockConnection = await db.reserve({ signal: AbortSignal.timeout(5000) });
   let acquired = false;
   try {

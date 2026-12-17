@@ -57,7 +57,7 @@
       "badge": "Issue",
       "body": "We couldn't confirm your payment yet. If you were charged, please contact support."
     },
-    "title": "Payment review",
+    "title": "Payment status",
     "missingSession": "Open this page from the Stripe receipt so we can locate your order.",
     "amountLabel": "Amount charged",
     "customerLabel": "Receipt sent to",

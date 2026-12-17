@@ -66,6 +66,27 @@ export const getStagingDatabaseConfig = (
   };
 };
 
+export const getStagingTestInventoryConfig = (
+  env: Record<string, string | undefined> = process.env,
+): StagingDatabaseConfig => {
+  if (env.STAGING_TEST_INVENTORY_CONFIRM !== "seed-one-coello-staging-test-unit") {
+    throw new Error(
+      "Set STAGING_TEST_INVENTORY_CONFIRM=seed-one-coello-staging-test-unit to explicitly enable the staging fixture.",
+    );
+  }
+
+  const username = requiredValue(env, "STAGING_DB_USER");
+  if (username !== "main-staging") {
+    throw new Error("Staging test inventory requires the restricted main-staging account.");
+  }
+
+  return {
+    ...getStagingDatabaseTarget(env),
+    username,
+    password: requiredValue(env, "STAGING_DB_PASSWORD"),
+  };
+};
+
 export const getStagingMigrationDatabaseConfig = (
   env: Record<string, string | undefined> = process.env,
 ): StagingDatabaseConfig => {

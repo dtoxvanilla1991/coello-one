@@ -57,7 +57,7 @@
       "badge": "Problema",
       "body": "Aún no pudimos confirmar tu pago. Si te cobraron, por favor contacta con soporte."
     },
-    "title": "Revision del pago",
+    "title": "Estado del pago",
     "missingSession": "Abre esta pagina desde el recibo de Stripe para localizar tu pedido.",
     "amountLabel": "Importe cobrado",
     "customerLabel": "Recibo enviado a",

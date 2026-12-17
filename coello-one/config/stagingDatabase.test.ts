@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { getStagingDatabaseConfig, getStagingMigrationDatabaseConfig } from "./stagingDatabase";
+import {
+  getStagingDatabaseConfig,
+  getStagingMigrationDatabaseConfig,
+  getStagingTestInventoryConfig,
+} from "./stagingDatabase";
 
 const validEnv = {
   STAGING_DB_CONFIRM: "coello-staging-read-only",
@@ -56,6 +60,37 @@ describe("getStagingDatabaseConfig", () => {
       password: validEnv.STAGING_DB_PASSWORD,
       database: "coello_staging",
       caCertificatePath: validEnv.STAGING_DB_CA_CERT,
+    });
+  });
+});
+
+describe("getStagingTestInventoryConfig", () => {
+  const inventoryEnv = {
+    ...validEnv,
+    STAGING_DB_USER: "main-staging",
+    STAGING_TEST_INVENTORY_CONFIRM: "seed-one-coello-staging-test-unit",
+  };
+
+  it("requires explicit fixture confirmation and rejects production or elevated accounts", () => {
+    expect(() =>
+      getStagingTestInventoryConfig({ ...inventoryEnv, STAGING_TEST_INVENTORY_CONFIRM: undefined }),
+    ).toThrow("STAGING_TEST_INVENTORY_CONFIRM");
+    expect(() =>
+      getStagingTestInventoryConfig({ ...inventoryEnv, NODE_ENV: "production" }),
+    ).toThrow("cannot run in production");
+    expect(() =>
+      getStagingTestInventoryConfig({ ...inventoryEnv, STAGING_DB_USER: "doadmin" }),
+    ).toThrow("restricted main-staging account");
+  });
+
+  it("returns only the validated staging target and restricted credentials", () => {
+    expect(getStagingTestInventoryConfig(inventoryEnv)).toEqual({
+      hostname: inventoryEnv.STAGING_DB_HOST,
+      port: 25060,
+      username: "main-staging",
+      password: inventoryEnv.STAGING_DB_PASSWORD,
+      database: "coello_staging",
+      caCertificatePath: inventoryEnv.STAGING_DB_CA_CERT,
     });
   });
 });
